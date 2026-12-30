@@ -19,7 +19,7 @@ jobs:
           msystem: CLANG64
           update: true
           install: make diffutils pkgconf nasm mingw-w64-clang-x86_64-clang mingw-w64-clang-x86_64-lld mingw-w64-clang-x86_64-zlib mingw-w64-clang-x86_64-lz4 mingw-w64-clang-x86_64-libx264 mingw-w64-clang-x86_64-pkgconf mingw-w64-clang-x86_64-nasm
-      - uses: actions/cache@v6
+      - uses: actions/cache/restore@v6
         id: ff
         with:
           path: builder/build/ffmpeg
@@ -27,6 +27,11 @@ jobs:
       - if: steps.ff.outputs.cache-hit != 'true'
         shell: msys2 {0}
         run: sh builder/ffmpeg.sh
+      - if: steps.ff.outputs.cache-hit != 'true'
+        uses: actions/cache/save@v6
+        with:
+          path: builder/build/ffmpeg
+          key: ffmpeg-${{ hashFiles('builder/ffmpeg.sh') }}
       - shell: msys2 {0}
         run: sh builder/build.sh
       - uses: actions/setup-python@v7
