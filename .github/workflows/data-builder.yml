@@ -4,6 +4,9 @@ on:
   workflow_dispatch:
   push:
     paths: ["builder/**", "bake/**", "tools/zone/**", "tools/pack.c", ".github/workflows/data-builder.yml"]
+concurrency:
+  group: data-builder
+  cancel-in-progress: true
 permissions:
   contents: read
 jobs:
