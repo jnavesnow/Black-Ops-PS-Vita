@@ -9,8 +9,9 @@
 #include <fcntl.h>
 #include <io.h>
 #include <string.h>
+#include <stdlib.h>
 #include <sys/stat.h>
-static const int portBinary = (_set_fmode(_O_BINARY), _setmode(1, _O_BINARY), 0); // files and what is printed stay as they are written: no \r
+static const int portBinary = (_fmode = _O_BINARY, _setmode(1, _O_BINARY), 0); // files and what is printed stay as they are written: no \r
 static inline const char *strcasestr(const char *a, const char *b) { const size_t n = strlen(b); for (; *a; ++a) if (!_strnicmp(a, b, n)) return a; return n ? nullptr : a; }
 #endif
 #include <cstdlib>

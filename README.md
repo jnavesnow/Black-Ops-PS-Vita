@@ -20,13 +20,23 @@ Not in: Theater, emblem editor. Zombies maps from downloadable content are not s
 ## What it needs
 
 - A Vita that runs homebrew, with room for about 4.2 GB, or 9.8 GB with the campaign.
-- Your own PC copy from Steam.
-- A Mac to prepare the data. The pictures, models, sounds and films are baked from your copy with the scripts here. There is no one-click data builder yet, and the program alone does not run without that data.
+- Your own PC copy from Steam, in English.
+- A Windows PC (64-bit, Windows 10 from version 1903, or 11) or a Mac with Apple silicon, to make the data from that copy with the data builder below. The program alone does not run without that data.
 - For online play a free app of type PUN from [Photon](https://www.photonengine.com); see [Photon App ID](#photon-app-id).
+
+## Installing
+
+1. From the [latest release](https://github.com/jnavesnow/Black-Ops-PS-Vita/releases/latest) take `blackops-vita.vpk` and the data builder: `blackops-data-builder.exe` for Windows, `blackops-data-builder.dmg` for a Mac.
+2. Start the data builder. It opens a page in your browser, finds the game if Steam has it, and asks what to make: Zombies, Multiplayer, the campaign. Then press Start. It takes minutes on a fast computer, longer on a slow one; it can be stopped and goes on from there. The game's folder is only read, and nothing is sent anywhere.
+3. Install the vpk with VitaShell and copy the folder `blackops` that was made to `ux0:data/`.
+
+Windows warns about the data builder because it is not signed: "More info", then "Run anyway". On a Mac: right-click, "Open". It is made from this repository by [GitHub's own machines](.github/workflows/data-builder.yml) for Windows.
+
+If it says that files are of another version than the one it was tried with, it may still work, but nobody has tried it.
 
 ## Photon App ID
 
-Only online play needs it.
+Only online play needs it. The data builder has a field for it; by hand:
 
 1. Take the blank file [card/ux0_data/blackops/appid.txt](card/ux0_data/blackops/appid.txt).
 2. Paste your Photon App ID into it, nothing else.
@@ -42,11 +52,11 @@ Needs a Mac with Xcode's command line tools, [VitaSDK](https://vitasdk.org) in `
 mkdir -p build && python3 tools/build.py -j 10
 ```
 
-makes `build/blackops.vpk`. The data scripts expect the game in `~/Documents/Call of Duty - Black Ops` and only read it. How everything works, what was measured, and the tests: [docs/DEVELOPMENT.md](docs/DEVELOPMENT.md).
+makes `build/blackops.vpk`. The data builder: `sh builder/build.sh`, then `python3 builder/app.py` (on Windows in MSYS2's CLANG64 window, after `sh builder/ffmpeg.sh`). How everything works, what was measured, and the tests: [docs/DEVELOPMENT.md](docs/DEVELOPMENT.md).
 
 ## Where things are
 
-`vita/` renderer, sound, menus, saving and glue; `engine/` the engine with its changes for the Vita (`#ifdef __vita__`, tagged `mod (vita)`); `bake/` makes the data; `shaders/`; `net/` the Photon client; `tools/` build and tests.
+`vita/` renderer, sound, menus, saving and glue; `engine/` the engine with its changes for the Vita (`#ifdef __vita__`, tagged `mod (vita)`); `bake/` makes the data, `builder/` is the data builder around it; `shaders/`; `net/` the Photon client; `tools/` build and tests.
 
 ## Credits and licences
 

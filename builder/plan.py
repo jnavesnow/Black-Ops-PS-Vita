@@ -56,7 +56,7 @@ def jobs(sets, have):
             give.append(("build/%s.env" % m, "?gfx/%s.env" % m))
         guns = {"GUNS": "build/guns-" + m}
         steps.append(("bake", [m, "build/%s.pak" % m], guns)); give.append(("build/%s.pak" % m, "gfx/%s.pak" % m))
-        if base is not ZM:
+        if base is not ZM or m == "zombietron":   # the other two take their guns along by themselves
             steps.append(("bake", ["guns", m], guns))
         if two:
             steps.append(("bake", ["2d", m, "build/%s.2d" % m], {})); give.append(("build/%s.2d" % m, "gfx/%s.2d" % m))

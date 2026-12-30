@@ -13,6 +13,7 @@
 // x86-offset -> output-Loc for each datum. A second pass then rewrites each
 // deferred offset ref. Correctness is self-checking: the final emulated block-4
 // cursor must equal XFileHeader.blockSize[4] exactly.
+#include <algorithm>
 #include "prelink.h"
 #include "layout_gen.h"   // x86 -> LP64 field maps, from layout/layout.sh
 #include <zlib.h>

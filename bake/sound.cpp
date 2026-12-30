@@ -14,6 +14,7 @@
 #include <thread>
 #include <atomic>
 #include <algorithm>
+#include <array>
 #include <zlib.h>
 extern "C" {
 #include <libavcodec/avcodec.h>

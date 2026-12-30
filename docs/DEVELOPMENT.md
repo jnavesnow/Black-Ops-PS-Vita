@@ -285,3 +285,14 @@ Every vehicle has its original button table; second guns, seats and attached par
 ### Tests
 `tools/pairs.py` reads all baked packs: does each vertex program hand over what its fragment program reads? (Firing Range had a moving monitor for which it did not: garbage on a Vita, the end of the emulator. The `k0/k1/m0` with `mre` it lists are the guns' and get their `e` program while loading; programs "missing" that exist with a `p` are laid over.)
 `build/x/survey.sh` (61 starting points, about 100 s each), `tools/mission.sh`, `build/x/ride.sh`, `build/x/saveres.sh`, `tools/camp.sh`, `build/x/hunt.sh` (matches until one crashes). `EXACT=false` before an emulator run gives the exact address of a crash, `tools/where.py` its name.
+
+## The data builder (2026-12-30)
+
+`builder/app.py` with `page.html` makes the whole folder `blackops` from a PC copy, on Windows and on a Mac: what `tools/files.sh`, `bakemaps.sh`, `bakesp.sh`, `bake/video.sh` and `tools/export.sh` did here, in one go.
+- `plan.py`: every job, its tools, and which level files must lie open for it. A level file laid open takes up to 210 MB (`builder-work/build/kbz`) and goes after the last job that needs it. Jobs run side by side as far as cores (three quarters) and memory (60%) allow.
+- `files.txt`: the files read and their sizes in the copy all tests were made with. Missing ones stop it, other sizes are only named.
+- `builder-log/`: `done.txt` (it goes on from there), `times.txt`, `problems.txt` (what failed, with what the tool said).
+- The tools are those of `bake/` and `tools/`; `bake/port.h` holds what Windows lacks and `BO1_GAME`, the game's folder. On Windows they are made with clang and libc++ (MSYS2 CLANG64), as here: gcc works out a call's arguments in another order, and the packs would differ.
+- `ffmpeg.sh`: an ffmpeg with only Bink, WMA, H.264 and AAC.
+- `.github/workflows/data-builder.yml` makes the exe and tries it on two clean Windows machines: `--check` (every tool starts, in a folder with a space and an umlaut in its name) and `try.py` (the page).
+- `compare.py <made> <good...>` compares with an export.
