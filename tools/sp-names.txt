@@ -1,0 +1,13 @@
+# address name: what tools/sp.py writes beside an address of BlackOpsZm.exe
+4c7940 Scr_GetNumParam(inst)
+45e850 Scr_GetFloat(i,inst)
+5e0af0 Scr_GetType(i,inst)
+5c1860 Scr_GetVector(i,v,inst)
+66bbd0 Scr_Error(msg,inst)
+562aa0 Scr_ObjectError(msg,inst)
+68f520 Scr_AddFloat(f,inst)
+584af0 Scr_AddInt(n,inst)
+688590 Scr_GetInt(i,inst)
+5d7460 Scr_GetString(i,inst)
+610e50 Scr_GetConstString(i,inst)
+5b1210 va

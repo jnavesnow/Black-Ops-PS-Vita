@@ -1,0 +1,18 @@
+// bake/fxcensus.cpp: which effects a map's zones hold, what they are made of and what their pictures weigh.   build/fxcensus zombie_theater
+#include "tex.h"
+#include <set>
+struct FxDef { const char *name; u8 flags, prio, r[2]; s32 size, loopLife, nLoop, nOne, nEmit; u8 *elems; float box[3], sphere[4]; }; static_assert(sizeof(FxDef) == 72);
+template <class T> static T &at(u8 *p, int o) { return *(T *)(p + o); }
+int main(int n, char **a)
+{
+    static Zones Z; const std::string m = n > 1 ? a[1] : "zombie_theater"; for (std::string s : { m, m + "_patch", std::string("en_") + m, std::string("common_zombie"), std::string("en_common_zombie"), std::string("patch"), std::string("code_post_gfx"), std::string("code_post_gfx_mp"), std::string("common"), std::string("common_mp") }) if (FILE *f = fopen(("build/kbz/" + s + ".kbz").c_str(), "rb")) { fclose(f); if (s == "common" ? !m.compare(0, 6, "zombie") || !m.compare(0, 3, "mp_") : s == "common_mp" ? m.compare(0, 3, "mp_") : s.find("zombie") != std::string::npos && m.compare(0, 6, "zombie")) continue; Z.add("build/kbz/" + s + ".kbz"); }
+    std::map<std::string, int> types; std::map<std::string, std::set<std::string>> matBy, imgOf; std::map<std::string, int> tech; int fx = 0; const char *T[] = { "billboard", "oriented", "tail", "trail", "cloud", "line", "6", "model", "omni", "spot", "sound", "decal", "runner" };
+    for (auto &i : Z.by) if (i.first.first == A_FX) {
+        FxDef *d = (FxDef *)i.second; ++fx; const int c = d->nLoop + d->nOne + d->nEmit; printf("%s  loop %d one %d emit %d life %d prio %d\n", d->name, d->nLoop, d->nOne, d->nEmit, d->loopLife, d->prio);
+        for (int e = 0; e < c; ++e) { u8 *p = d->elems + e * 336; const int t = p[184], v = p[185]; types[T[t]]++; printf("   %-9s flags %08x n %d life %d+%d spawn %d %d", T[t], at<u32>(p, 0), v, at<int>(p, 48), at<int>(p, 52), at<int>(p, 4), at<int>(p, 8)); auto mat = [&](Material *q) { q = Z.real(A_MATERIAL, q); if (!q) { printf(" -"); return; } Techset *s = Z.real(A_TECHSET, q->techset); printf(" %s[%s]", q->name, s ? s->name : "?"); matBy[q->name].insert(d->name); if (s) tech[s->name]++; for (int k = 0; k < q->nTex; ++k) { Image *im = Z.real(A_IMAGE, q->tex[k].image); if (im) imgOf[im->name].insert(q->name); } };
+            u8 *vis = at<u8 *>(p, 208); if (t == 11) for (int k = 0; k < v; ++k) mat(((Material **)vis)[k * 2]), mat(((Material **)vis)[k * 2 + 1]); else if (t < 7) { if (v > 1) for (int k = 0; k < v; ++k) mat(((Material **)vis)[k]); else if (v) mat((Material *)vis); } else if (t == 7) { for (int k = 0; k < v; ++k) { XModel *x = v > 1 ? ((XModel **)vis)[k] : (XModel *)vis; printf(" %s", x ? x->name : "-"); } } else if (t == 10 || t == 12) for (int k = 0; k < v; ++k) { char *x = v > 1 ? ((char **)vis)[k] : (char *)vis; printf(" %s", x ? x : "-"); }
+            for (int o : { 240, 248, 256, 280 }) if (char *x = at<char *>(p, o)) if (*x) printf(" %s:%s", o == 240 ? "hit" : o == 248 ? "death" : o == 256 ? "emit" : "attached", x); printf("\n"); }
+    }
+    printf("\n%d effects\n", fx); for (auto &t : types) printf("  %4d %s\n", t.second, t.first.c_str()); printf("\n%zu materials, by technique:\n", matBy.size()); for (auto &t : tech) printf("  %4d %s\n", t.second, t.first.c_str());
+    long px = 0; printf("\n%zu pictures\n", imgOf.size()); for (auto &i : imgOf) { Image *m = Z.find<Image>(A_IMAGE, i.first.c_str()); if (!m) { printf("  none %s\n", i.first.c_str()); continue; } px += m->w * m->h; printf("  %4dx%-4d %d levels %s (%zu)\n", m->w, m->h, m->levels, i.first.c_str(), i.second.size()); } printf("%ld pixels, %.1f MB at a byte a pixel\n", px, px / 1048576.0);
+}

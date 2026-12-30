@@ -1,0 +1,7 @@
+t5_weapon_1911_sp_viewmodel
+t5_weapon_ak47_viewmodel
+viewhands_usmc
+viewmodel_base_viewhands
+viewmodel_default
+viewmodel_knife
+viewmodel_m67

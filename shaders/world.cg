@@ -1,0 +1,370 @@
+// Walls, models and sky. The PC's lighting (README, "The picture") worked in squares: colour^2 x light x exposure / 8, fog, square root.
+// Vertex: how much of the light and how much fog; fragment: the picture's layers.   -D V: vertex, -D F: fragment; W wall, M model, K model with K bones a point, S sky, U no light, E shines (guns); L0 L1 L2 the walls' further layers: B blend, M multiply, T threshold, A add; FLASH=1, FLASH=2 with the light of one or two effects nearby (vita/gfxflash.h)
+#if defined(SHADE)
+// What a figure's shadow leaves of the light on the ground (vita/gfxshade.h); drawn with the plain models' vertex programs, multiplied with what is there.
+half4 main(uniform float4 dyn) { return half4(dyn); }
+#elif defined(Z)
+// The menu's room (vita/gfxroom.h): where the eye's line through this point meets the picture; strength and colour are pictures of their own.
+#ifdef V
+void main(float3 p, uniform float4 vp[4], uniform float4 face[3], out float4 o : POSITION, out float3 t : TEXCOORD0) { float4 P = float4(p, 1); o = float4(dot(vp[0], P), dot(vp[1], P), dot(vp[2], P), dot(vp[3], P)); t = float3(dot(face[0], P), dot(face[1], P), dot(face[2], P)); }
+#else
+half4 main(float3 t : TEXCOORD0, uniform sampler2D light : TEXUNIT0, uniform sampler2D colour : TEXUNIT1) { return half4(tex2Dproj(colour, t).rgb * tex2Dproj(light, t).r, 1); }
+#endif
+#elif defined(C)
+// Clouds that are models (the PC's mc_cloud, the same numbers wherever it is used): no fog, no exposure; darker away from the sun, a bright rim against it, and only seen where the surface faces the eye.
+#ifdef V
+void main(float4 p, float2 a, float3 n, float4 c, uniform float4 vp[4], uniform float4 eye, uniform float4 m[3], uniform float4 axis, uniform float4 uv, out float4 o : POSITION, out float4 k : TEXCOORD0, out float4 t : TEXCOORD1) { // axis: towards the sun
+    float4 q = float4(p.xyz, 1), P = float4(dot(m[0], q), dot(m[1], q), dot(m[2], q), 1); o = float4(dot(vp[0], P), dot(vp[1], P), dot(vp[2], P), dot(vp[3], P));
+    float3 N = normalize(float3(dot(m[0].xyz, n), dot(m[1].xyz, n), dot(m[2].xyz, n))), e = P.xyz - eye.xyz; float far = length(e); e /= far; float s = dot(axis.xyz, N) * 0.5 + 0.5;
+    k = lerp(float4(0.501961, 0.501961, 0.501961, 0.5), float4(0.843137, 0.843137, 0.843137, 1), s) * c; float rim = pow(saturate(dot(e, axis.xyz)), 35); k.rgb += rim * float3(0.376471, 0.32549, 0.466667); k.a *= min(1, far * 0.001); t = float4(a * uv.x, rim, -dot(e, N));
+}
+#else
+half4 main(float4 k : TEXCOORD0, float4 t : TEXCOORD1, uniform sampler2D s0 : TEXUNIT0, uniform sampler2D s1 : TEXUNIT1) { half f = tex2D(s1, float2(tex2D(s0, t.xy).g, t.w)).g; half3 c = k.rgb - t.z * f * half3(0.376471h, 0.32549h, 0.466667h); half al = f * k.a; return half4(c * al, al); }
+#endif
+#elif defined(DOT)
+// A reflex sight's glass (the PC's mc_reflexsight, the same numbers): the dot lies far away, so where it shows depends only on the angle at which the eye looks through the glass; a fine pattern over it, and its middle glows white.
+#ifdef V
+void main(float4 p, float2 a, float3 n, float4 c, float4 bi, float4 bw, uniform float4 bone[480] : BUFFER[1], uniform float4 vp[4], uniform float4 eye, uniform float4 uv, uniform float4 tint, out float4 o : POSITION, out float2 t0 : TEXCOORD0, out float2 t1 : TEXCOORD1, out half4 k : COLOR0) { // n, c: the glass's two directions; tint: the dot's colour
+    int4 B = int4(bi) * 3; float4 m[3]; for (int i = 0; i < 3; ++i) m[i] = bone[B.x + i] * bw.x + bone[B.y + i] * bw.y + bone[B.z + i] * bw.z + bone[B.w + i] * bw.w;
+    float4 q = float4(p.xyz, 1), P = float4(dot(m[0], q), dot(m[1], q), dot(m[2], q), 1); o = float4(dot(vp[0], P), dot(vp[1], P), dot(vp[2], P), dot(vp[3], P)); float3 e = normalize(P.xyz - eye.xyz);
+    float3 T = normalize(float3(dot(m[0].xyz, n), dot(m[1].xyz, n), dot(m[2].xyz, n))), S = normalize(float3(dot(m[0].xyz, c.xyz), dot(m[1].xyz, c.xyz), dot(m[2].xyz, c.xyz))); t0 = float2(dot(S, e), dot(T, e)) * uv.yz + 0.5; t1 = a * uv.x; k = tint;
+}
+#else
+half4 main(float2 t0 : TEXCOORD0, float2 t1 : TEXCOORD1, half4 k : COLOR0, uniform sampler2D s0 : TEXUNIT0, uniform sampler2D s1 : TEXUNIT1) { half r = tex2D(s0, t0).r * tex2D(s1, t1).r, q = clamp(r - 0.15h, 0.0h, 0.4h); return half4(lerp(k.rgb * (1.2h * r), half3(1, 1, 1) * (2 * q), q) * 1.5h, 1.2h * r); }
+#endif
+#elif defined(V)
+float fog(float3 r, float4 fogA, float4 fogB) { // the PC's fog (rb_fog): fogA = c.xyzw, fogB.x = c2, fogB.y = opacity; gives how much stays visible
+    float d = length(r), k = fogA.w * r.z, t = k + fogA.x; float g = t < 0 ? exp(t) : t + 1; float h = abs(k) < 0.0001 ? saturate(fogB.x) : (g - fogB.x) / k; float f = min(1, exp2(h * fogA.y * d + fogA.z)); return 1 - fogB.y * (1 - f);
+}
+#if defined(K)
+void main(float4 p, float2 a, float3 n, float4 c, float4 bi, float4 bw, uniform float4 bone[480] : BUFFER[1], uniform float4 vp[4], uniform float4 eye, uniform float4 fogA, uniform float4 fogB, uniform float4 fogC, uniform float4 cube[6], uniform float4 ldir, uniform float4 lcol, uniform float4 uv,
+#ifdef E
+    uniform float4 spec,
+#endif
+#ifdef FLASH
+    uniform float4 glow[FLASH], uniform float4 glim[FLASH],
+#endif
+    uniform float4 air, // air: the fog once for the whole figure, its colour and how much light gets through (a crowd has 100,000 points)
+#elif defined(I) // many copies of a still model at once: place and light come with each copy (vita/gfxsame.h)
+void main(float4 p, float2 a, float3 n, float4 c, float4 m0, float4 m1, float4 m2, float3 c0, float3 c1, float3 c2, float3 c3, float3 c4, float3 c5, float3 ldir, float3 lcol, uniform float4 vp[4], uniform float4 eye, uniform float4 fogA, uniform float4 fogB, uniform float4 fogC, uniform float4 uv,
+#ifdef FLASH
+    uniform float4 glow[FLASH], uniform float4 glim[FLASH],
+#endif
+#elif defined(M)
+void main(float4 p, float2 a, float3 n, float4 c, uniform float4 vp[4], uniform float4 eye, uniform float4 fogA, uniform float4 fogB, uniform float4 fogC, uniform float4 m[3], uniform float4 cube[6], uniform float4 ldir, uniform float4 lcol, uniform float4 uv,
+#ifdef E
+    uniform float4 spec,
+#endif
+#ifdef FLASH
+    uniform float4 glow[FLASH], uniform float4 glim[FLASH],
+#endif
+#else
+void main(float3 p, float2 a, float2 b, float4 c,
+#if N > 0
+    float2 a1,
+#endif
+#if N > 1
+    float2 a2,
+#endif
+#if N > 2
+    float2 a3,
+#endif
+    uniform float4 vp[4], uniform float4 eye, uniform float4 fogA, uniform float4 fogB, uniform float4 fogC, uniform float4 uv,
+#ifdef FLASH
+    uniform float4 glow[FLASH], out float3 lp : TEXCOORD6,
+#if FLASH > 1
+    out float3 lq : TEXCOORD7,
+#endif
+    // where the light is, 1 / how far it reaches
+#endif
+#endif
+    out float4 o : POSITION, out float2 t0 : TEXCOORD0, out half4 k : COLOR0, out half4 f : TEXCOORD2
+#if defined(M) && !defined(U)
+    , out half3 l : TEXCOORD1
+#elif !defined(M) && !defined(U) && !defined(S)
+    , out float2 tb : TEXCOORD1
+#endif
+#if defined(S)
+    , out float3 dir : TEXCOORD3, out float3 air : TEXCOORD1
+#endif
+#if defined(D)
+    , out float2 tc : TEXCOORD5
+#endif
+#if defined(E)
+    , out float3 back : TEXCOORD3, out half3 shine : TEXCOORD4
+#endif
+#if defined(Q)
+    , out float3 back : TEXCOORD3, out float2 r0 : TEXCOORD4, out float2 r1 : TEXCOORD5
+#endif
+#if defined(O) || defined(R)
+    , out float3 back : TEXCOORD3, out float4 r0 : TEXCOORD4, out float4 r1 : TEXCOORD5
+#endif
+#if defined(G)
+    , out float2 cell : TEXCOORD3
+#endif
+#if defined(FLIP)
+    , out float3 cell : TEXCOORD3
+#endif
+#if N > 0
+    , out float2 t1 : TEXCOORD3
+#endif
+#if N > 1
+    , out float2 t2 : TEXCOORD4
+#endif
+#if N > 2
+    , out float2 t3 : TEXCOORD5
+#endif
+) {
+#if defined(K)
+#if K == 1
+    int B = int(bi.x) * 3; float4 m[3]; m[0] = bone[B]; m[1] = bone[B + 1]; m[2] = bone[B + 2];
+#else
+    int4 B = int4(bi) * 3; float4 m[3]; for (int i = 0; i < 3; ++i) m[i] = bone[B.x + i] * bw.x + bone[B.y + i] * bw.y + bone[B.z + i] * bw.z + bone[B.w + i] * bw.w;
+#endif
+#endif
+#if defined(I)
+    float4 m[3]; m[0] = m0; m[1] = m1; m[2] = m2; float3 cube[6]; cube[0] = c0; cube[1] = c1; cube[2] = c2; cube[3] = c3; cube[4] = c4; cube[5] = c5;
+#endif
+#if defined(M)
+    float4 q = float4(p.xyz, 1); float3 w = float3(dot(m[0], q), dot(m[1], q), dot(m[2], q));
+#else
+    float3 w = p;
+#endif
+    float4 P = float4(w, 1); o = float4(dot(vp[0], P), dot(vp[1], P), dot(vp[2], P), dot(vp[3], P)); t0 = a * uv.x; k = c;
+#if defined(SLIDE) // conveyor belts, clouds: so far the picture has slid
+    t0 += uv.yz;
+#endif
+#if defined(D) // guns: the camouflage repeats this often
+    tc = t0 * uv.yz;
+#endif
+#if defined(G) // the light that dances on a pool's floor: which of the 16 pictures
+    t0 = t0 * 2.5 + float2(-0.15, -0.75); cell = uv.yz;
+#endif
+#if defined(FLIP) // a monitor: the middle of the picture whose turn it is, and how much of the sheet it takes (the PC's sw4_3d_animated_unlit)
+    cell = uv.yzw;
+#endif
+#ifdef AT // what shots leave on placed models: its colour is the root of the light there / 2.5 (gfxmark.h)
+    k.rgb *= 2.5 * sqrt(eye.w);
+#endif
+#ifdef ONE
+    k.rgb = 1; // a layered wall without its layers: its colours were how much of each layer shows
+#endif
+#if defined(K) && !defined(U)
+#define FOG air.rgb
+#define LIT air.w
+#else
+    float vis = fog(w - eye.xyz, fogA, fogB);
+#define FOG (fogC.rgb * (1 - vis))
+#define LIT (eye.w * vis)
+#endif
+#if defined(S)
+    dir = w - eye.xyz; f = fogC; air = float3(-fogB.x * fogA.y / fogA.w, fogA.z, fogB.y); // the PC's fog out to 20 million units: only the height of the look counts
+#elif defined(U)
+    f = half4(sqrt(fogC.rgb) * (1 - vis), vis);
+#elif defined(M)
+    float3 v = normalize(float3(dot(m[0].xyz, n), dot(m[1].xyz, n), dot(m[2].xyz, n))), s = v * v; // the light from the six sides
+    float3 L = s.x * (v.x > 0 ? cube[0].rgb : cube[1].rgb) + s.y * (v.y > 0 ? cube[2].rgb : cube[3].rgb) + s.z * (v.z > 0 ? cube[4].rgb : cube[5].rgb);
+#ifdef FLASH // glim: its colour / the exposure: that light does not go through it
+    L = L * L * (31.875 / 8) + max(0, dot(v, ldir.xyz)) * lcol.rgb; for (int j = 0; j < FLASH; ++j) { float3 gd = (glow[j].xyz - w) * glow[j].w; float g2 = dot(gd, gd); L += (max(0, dot(v, gd)) * saturate(1 - g2) * rsqrt(g2 + glim[j].w)) * glim[j].rgb; } l = L * LIT;
+#else
+    l = (L * L * (31.875 / 8) + max(0, dot(v, ldir.xyz)) * lcol.rgb) * LIT;
+#endif
+    f = half4(FOG, 1);
+#if defined(E) // guns: where the eye's line goes on to, and how strongly the room shows there: more at the edges
+    float3 e = normalize(w - eye.xyz); float d = dot(e, v), g = 1 - saturate(-d); back = e - 2 * d * v; shine = spec.rgb * (1 + g * g * g * spec.w);
+#endif
+#else
+#ifdef FLASH
+    lp = (w - glow[0].xyz) * glow[0].w;
+#if FLASH > 1
+    lq = (w - glow[1].xyz) * glow[1].w;
+#endif
+#endif
+    tb = b; f = half4(fogC.rgb * (1 - vis), vis * eye.w * 2.1025); // the light picture holds the square root / 1.45: colour x strength
+#if defined(Q) // water that lies flat: the mirrored line of sight, and how much of the mirror from here (the PC's (1 - cos)^5)
+    float3 r = w - eye.xyz; float g = 1 - saturate(abs(r.z) / length(r)); back = float3(r.xy, abs(r.z)); k = float4(c.r, lerp(g * g * g * g * g, 1, c.g), 0, c.a);
+    r0 = t0 * 0.8 + float2(uv.y, 0); r1 = t0 * 0.8 + uv.zw; // the PC's two pictures of waves that slide over each other (World_Scale 0.2, four times as fine; 0.2, 0 and -0.213, 0.031 a second)
+#endif
+#if defined(O) // open water (the PC's cod7water, its width of a strand in red, its speed in green, how bright it mirrors in blue, how much less one sees through its middle in alpha): four pictures of ripples, two of 2048 units and two of 512, that slide; fogB.w: seconds
+    back = w - eye.xyz; r0 = p.xyxy * 0.00048828 + frac(fogB.w * float4(0.00209344, 0.0399452, 0.0026168, -0.0499315)); r1 = p.xyxy * 0.00195312 + frac(fogB.w * float4(0.00853083, 0.0694782, 0.00974952, -0.0794037));
+#endif
+#if defined(R) // a fountain's sheet of water: its strands and the finer waves, both turned by 18 degrees, run down at two speeds (the PC's sw_rainfall_ledge, its width of a strand in red, its speed in green); fogB.w: seconds
+    back = w - eye.xyz; float run = frac(fogB.w * 0.0166667) * 3 * k.g; float2 s0 = float2(t0.x, t0.y - 241.2 * run) * float2(k.r, 0.01), s1 = float2(t0.x, t0.y - 58.2 * run) * float2(100, 1.91);
+    r0 = float4(0.951057 * s0.x + 0.309017 * s0.y, 0.951057 * s0.y - 0.309017 * s0.x, 0, 0); r1 = float4(0.951057 * s1.x + 0.309017 * s1.y, 0.951057 * s1.y - 0.309017 * s1.x, 0, 0);
+#endif
+#endif
+#if N > 0
+    t1 = a1 * uv.x;
+#endif
+#if N > 1
+    t2 = a2 * uv.x;
+#endif
+#if N > 2
+    t3 = a3 * uv.x;
+#endif
+}
+#else
+#define CAT_(a, b) a##b
+#define CAT(a, b) CAT_(a, b)
+#define LAY_B(t, w) half q = t.a * w; c.rgb = lerp(c.rgb, t.rgb, q); al = 1 - (1 - al) * (1 - q)
+#define LAY_M(t, w) c.rgb *= lerp(half3(1, 1, 1), t.rgb, w)
+#define LAY_T(t, w) half q = t.a * w; al = q >= 0.5h ? t.a : al; c.rgb = q >= 0.5h ? t.rgb : c.rgb
+#define LAY_A(t, w) c.rgb += t.rgb * w
+#ifdef PRE // what is laid over: the PC multiplies by how much it covers here, the blending only takes away from what is behind
+#define OUT(x) half4(sqrt((x) * al), sqrt(al))
+#else
+#define OUT(x) half4(sqrt(x), al)
+#endif
+#if defined(TV)
+// The nine screens on the main menu's wall (the original's sw4_3d_tv_bink_4x4, without the glass's reflections): one of 8 x 8 films in a video, some noise over it, a band of light that runs down.
+half4 main(float2 t0 : TEXCOORD0, half4 k : COLOR0, half4 f : TEXCOORD2, uniform sampler2D film : TEXUNIT0, uniform sampler2D noise : TEXUNIT1, uniform float4 tv, uniform float4 tw, uniform float4 tx) { // tv: which film, how much noise, time of the band; tw: brightness, exposure, where the noise begins; tx: the film's size, how much of its square (the test picture)
+    float2 at = float2(saturate(t0.x), frac(t0.y)) * tx.x + tv.xy; float3 c = tex2D(film, at).rgb * tw.x; c = lerp(c, c * c, tx.y); if (t0.x < 0 || t0.x > 1) c = float3(0, 0, 0); float3 n = tex2D(noise, t0 + tw.zw).rgb; c += (n - c) * tv.z;
+    float b = pow(frac(tv.w - t0.y), 10.0f) * 0.1f; c += (float3(1, 1, 1) - c) * b; float3 g = f.rgb; c = c * (tw.y * f.a) + g * g; return half4(half3(sqrt(saturate(c))), 1);
+}
+#elif defined(FLIP)
+half4 main(float2 t0 : TEXCOORD0, half4 k : COLOR0, half4 f : TEXCOORD2, float3 cell : TEXCOORD3, uniform sampler2D s0 : TEXUNIT0) { const half4 c = tex2D(s0, (frac(t0) - 0.5) * cell.z + cell.xy, ddx(t0) * cell.z, ddy(t0) * cell.z); return half4(c.rgb * f.a + f.rgb, c.a); }
+#elif defined(FILM)
+// A film of the level on a surface: a car's window (the PC's pentagon_animated_windows), and laid over what is there already a pair of glasses (OVER, with where it shows) or a door's window (OVER, PLAIN). at: which part of the film; tw: how bright, how much it covers.
+half4 main(float2 t0 : TEXCOORD0, half4 k : COLOR0, half4 f : TEXCOORD2, uniform sampler2D film : TEXUNIT0, uniform float4 at, uniform float4 tw
+#if defined(OVER) && !defined(PLAIN)
+    , uniform sampler2D mask : TEXUNIT1
+#endif
+) {
+#if defined(OVER) && !defined(PLAIN)
+    t0 = (t0 - 0.5) * 1.35 + 0.5; half w = tex2D(mask, t0).r; w *= w; w *= w * tw.y;
+#else
+    const half w = tw.y;
+#endif
+    float3 c = tex2D(film, lerp(at.xy, at.zw, t0)).rgb;
+#ifdef OVER
+    return half4(half3(sqrt(saturate(c * c * tw.x + f.rgb))), w);
+#else
+    return half4(half3(sqrt(saturate(c * c * (tw.x * f.a) + f.rgb * f.rgb))), w);
+#endif
+}
+#elif defined(LETTERS)
+// The name on the ship in Mason's head (the PC's sw4_3d_boat_bink_transparent): letters through which a film runs. la, lb: the scripts' colour and strength of the letters and of the film.
+half4 main(float2 t0 : TEXCOORD0, half4 k : COLOR0, half4 f : TEXCOORD2, uniform sampler2D s0 : TEXUNIT0, uniform sampler2D film : TEXUNIT1, uniform float4 la, uniform float4 lb) {
+    const float4 q = tex2D(s0, t0), c = float4(tex2D(film, t0).rgb, 1) * lb; const float e = q.a * la.a; return half4(half3(lerp(c.rgb, q.rgb * la.rgb, e) * f.a + f.rgb), saturate(c.a * q.a + e));
+}
+#else
+half4 main(float2 t0 : TEXCOORD0, half4 k : COLOR0, half4 f : TEXCOORD2
+#if defined(M) && !defined(U)
+    , half3 l : TEXCOORD1
+#if defined(D)
+    , float2 tc : TEXCOORD5, uniform sampler2D camo : TEXUNIT3
+#endif
+#if defined(E)
+    , float3 back : TEXCOORD3, half3 shine : TEXCOORD4, uniform sampler2D metal : TEXUNIT1, uniform samplerCUBE room : TEXUNIT2
+#endif
+#elif !defined(M) && !defined(U) && !defined(S)
+    , float2 tb : TEXCOORD1, uniform sampler2D light : TEXUNIT4
+#endif
+#if defined(Q)
+    , float3 back : TEXCOORD3, float2 r0 : TEXCOORD4, float2 r1 : TEXCOORD5, uniform sampler2D waves : TEXUNIT1, uniform samplerCUBE room : TEXUNIT2
+#endif
+#if defined(O) || defined(R)
+    , float3 back : TEXCOORD3, float4 r0 : TEXCOORD4, float4 r1 : TEXCOORD5, uniform sampler2D waves : TEXUNIT1, uniform samplerCUBE room : TEXUNIT2
+#endif
+#if defined(G)
+    , float2 cell : TEXCOORD3
+#endif
+#if defined(S)
+    , float3 dir : TEXCOORD3, float3 air : TEXCOORD1, uniform samplerCUBE s0 : TEXUNIT0
+#else
+    , uniform sampler2D s0 : TEXUNIT0
+#endif
+#ifdef L0
+    , float2 t1 : TEXCOORD3, uniform sampler2D s1 : TEXUNIT1
+#endif
+#ifdef L1
+    , float2 t2 : TEXCOORD4, uniform sampler2D s2 : TEXUNIT2
+#endif
+#ifdef L2
+    , float2 t3 : TEXCOORD5, uniform sampler2D s3 : TEXUNIT3
+#endif
+#ifdef DYN
+    , uniform sampler2D change : TEXUNIT5, uniform float4 dyn
+#endif
+#ifdef FLASH
+    , float3 lp : TEXCOORD6, uniform float4 glim[FLASH], uniform float4 geye
+#if FLASH > 1
+    , float3 lq : TEXCOORD7
+#endif
+#endif
+) {
+#if defined(O) // its own dark blue in the walls' light, less of it the flatter one looks, and then the mirror; both sink with the distance. Shallow water lets the ground through (k.a, worked out by the baker)
+    half4 q = tex2D(light, tb); half3 L = q.rgb * q.a; L *= L; float2 a = tex2D(waves, r0.xy).wy + tex2D(waves, r0.zw).wy + tex2D(waves, r1.xy).wy + tex2D(waves, r1.zw).wy - 2.0; float3 n = normalize(float3(a, 1)); float far = length(back); float3 e = back / far; float c = dot(e, n); half d = saturate(-c), y = 1 - d, y2 = y * y, m = 0.0204h + 0.9796h * y2 * y2 * y, s = exp2(-14.427 * saturate(far * 0.0001));
+    half3 r = texCUBE(room, e - n * (2 * c)).rgb, o = lerp(half3(0.04h, 0.05h, 0.07h) * dot(L, half3(0.25h, 0.5h, 0.25h)), half3(0.04h, 0.05h - 0.01h * d, 0.07h) * L * (1 - m), s) + r * r * L * (m * s * 8); return half4(sqrt(o * f.a + f.rgb), k.a);
+#elif defined(R)
+    float2 a = float2(tex2D(s0, r0.xy).g, tex2D(waves, r0.xy).g); if (a.x < 0.3) discard; const half show = saturate(0.2h + k.a * a.x); a = (a * 4.07 - 2.07) * 5 + (float2(tex2D(s0, r1.xy).g, tex2D(waves, r1.xy).g) * 4.07 - 2.07) * 0.5;
+    float3 n = normalize(cross(ddx(back), ddy(back))); n *= dot(n, back) > 0 ? -1 : 1; float3 u = normalize(cross(n, abs(n.z) < 0.9 ? float3(0, 0, 1) : float3(1, 0, 0))); n = normalize(n + u * a.x + cross(n, u) * a.y); half3 e = texCUBE(room, reflect(back, n)).rgb; return half4(sqrt(e * e * (7.61h * k.b * f.a) + f.rgb), show);
+#elif defined(G)
+    float2 at = (frac(t0) * 0.5 + 0.25) * 0.25 + cell; half3 c = tex2D(s0, at, ddx(t0) * 0.125, ddy(t0) * 0.125).rgb * k.rgb; return half4(c * f.a + f.rgb, 1);
+#elif defined(Q) && defined(UNDER) // the surface seen from below (the PC's sw_underwater_surface_02): a faint picture of what lies in the water, and past the angle from which nothing comes through any more it covers
+    float2 n = (tex2D(waves, r0).wy + tex2D(waves, r1).wy) * 0.408h - 0.408h; float3 v = back / length(back); float cs = saturate((v.z - dot(v.xy, n)) / sqrt(1 + dot(n, n))), c2 = sqrt(max(0, 1.69 * cs * cs - 0.69)), rs = (1.3 * cs - c2) / (1.3 * cs + c2), rp = (cs - 1.3 * c2) / (cs + 1.3 * c2);
+    return half4(sqrt(half3(0.2594h, 0.2926h, 0.3142h) * (k.r * f.a) + f.rgb), 0.25h + 0.75h * min(1, abs(rs + rp) * 0.5));
+#elif defined(Q)
+#if defined(EDGE)
+    k.a *= tex2D(s0, t0).a;
+#endif
+    half4 q = tex2D(light, tb); half3 d = tex2D(s0, t0).rgb * (q.rgb * q.a), e; half2 a = tex2D(waves, r0).wy * 4.08h - 2.08h, b = tex2D(waves, r1).wy * 4.06h - 2.06h; float3 n = float3(a * b * 0.125h, 1), v = float3(back.xy, -back.z); e = texCUBE(room, v * dot(n, n) - n * (2 * dot(v, n))).rgb; /* Puddle_Height x Puddle_Para.y: waves of an eighth */ return half4(sqrt(lerp(d * d, e * e * (k.r * (8 / 2.1025h)), k.g) * f.a + f.rgb), k.a);
+#elif defined(S)
+    half4 c = texCUBE(s0, dir); half3 q = c.rgb * c.rgb; float up = dir.z / length(dir); half vis = 1 - air.z * (1 - (up > 0.0001 ? min(1, exp2(air.x / up + air.y)) : 0)); return half4(sqrt(q * (f.a * vis) + f.rgb * (1 - vis)), 1);
+#else
+    half4 c = tex2D(s0, t0);
+#if defined(D) // the camouflage where the picture's alpha lets it show: colour + (pattern - half) x alpha
+    c = half4(saturate(c.rgb + (tex2D(camo, tc).rgb - 0.5h) * c.a), 1);
+#endif
+#ifdef L0
+    half al = c.a * k.r; // as the PC: red is how much there is of the lowest layer, what lies over it adds to how much it covers
+#ifdef CUT
+    al = al >= 0.5h ? 1 : 0; c.rgb *= al;
+#endif
+    { half4 t = tex2D(s1, t1); CAT(LAY_, L0)(t, k.g); }
+#endif
+#ifdef L1
+    { half4 t = tex2D(s2, t2); CAT(LAY_, L1)(t, k.b); }
+#endif
+#ifdef L2
+    { half4 t = tex2D(s3, t3); CAT(LAY_, L2)(t, k.a); }
+#endif
+#ifndef L0
+    c *= k; half al = c.a;
+#endif
+#ifdef CUT
+    if (al < 0.5h) discard;
+#endif
+#if defined(U)
+#if defined(ADD)
+    return half4(c.rgb * (al * dot(c.rgb, half3(0.25, 0.5, 0.25)) * f.a), 1);
+#elif defined(MUL)
+    return half4(lerp(half3(1, 1, 1), c.rgb, f.a), 1);
+#else
+    return half4(c.rgb * f.a + f.rgb, al);
+#endif
+#elif defined(M) && defined(E)
+    half4 m = tex2D(metal, t0); half3 e = texCUBElod(room, float4(back, m.a * 8 - 2)).rgb * m.rgb; return half4(sqrt(c.rgb * c.rgb * l + e * e * shine + f.rgb), al); // the PC's cubes have two levels more: 256 x 256
+#elif defined(M)
+    return OUT(c.rgb * c.rgb * l + f.rgb);
+#else
+    half4 q = tex2D(light, tb); half3 L = q.rgb * q.a;
+#ifdef FLASH // colour x N.L x (1 - d2 / r2), the PC's *_GLIGHT; the walls' corners hold no normal: the way the surface runs on the screen, turned to the side the eye (geye) is on
+    float3 gn = cross(ddx(lp), ddy(lp)); float gs = dot(gn, lp - geye.xyz), gg = dot(gn * geye.w, gn), gd = dot(gn, lp), g2 = dot(lp, lp); half ga = gd * gs > 0 ? saturate(1 - g2) * abs(gd) * rsqrt(gg * g2) : 0; L = L * L + ga * (half3)glim[0].rgb;
+#if FLASH > 1
+    float hd = dot(gn, lq), h2 = dot(lq, lq); half ha = hd * gs > 0 ? saturate(1 - h2) * abs(hd) * rsqrt(gg * h2) : 0; L += ha * (half3)glim[1].rgb;
+#endif
+#ifdef DYN
+    half m = tex2D(change, tb).r; L += m * m * (half3)dyn.rgb;
+#endif
+    return OUT(c.rgb * c.rgb * L * f.a + f.rgb);
+#elif defined(DYN)
+    half m = tex2D(change, tb).r; L = L * L + m * m * (half3)dyn.rgb; return OUT(c.rgb * c.rgb * L * f.a + f.rgb);
+#else
+    c.rgb *= L; return OUT(c.rgb * c.rgb * f.a + f.rgb);
+#endif
+#endif
+#endif
+}
+#endif
+#endif

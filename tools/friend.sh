@@ -1,0 +1,9 @@
+#!/bin/sh
+# tools/friend.sh: a second player on this Mac, over the real Photon (App ID from ~/Downloads/appid.txt, never shown). First open the lobby on the Vita: ZOMBIES, ONLINE, Private Match; then run this. The emulator starts, goes to Friends and joins the first open match.
+# Its window takes the keys of the usual Vita3K settings. Close the window or press ctrl C to end it. Data of its own in build/emu-friend; the usual emulator's data are left alone. APPID=file: another file with the App ID.
+cd "$(dirname "$0")/.."; ID=${APPID:-$HOME/Downloads/appid.txt}; [ -s "$ID" ] || { echo "no App ID: $ID is missing"; exit 1; }; V="$HOME/Library/Application Support/Vita3K/Vita3K"; F=$PWD/build/emu-friend; E=$F/ux0/data/blackops
+[ -d "$F" ] || { echo "first start: copies the game files (nothing is downloaded)"; cp -Rc build/emu2 "$F" || exit 1; }; for d in gfx snd video game; do rsync -a export/blackops/$d "$E/"; done
+rm -f "$E"/*.txt "$E"/shot-*.raw; cp "$ID" "$E/appid.txt"; echo "${NAME:-Mac}" > "$E/name.txt"; printf 'main_text main_button3\nmain_online online_button1\nwait 5\nkey 3\nwait 4\nmenu_friends -\n' > "$E/fakemenu.txt"
+sed -e "s|^pref-path:.*|pref-path: $F|" -e "s|^audio-volume: .*|audio-volume: ${VOLUME:-0}|" "$V/config.yml" > $F.yml
+/Applications/Vita3K.app/Contents/MacOS/Vita3K -c $F.yml -w "$PWD/export/$(ls export | grep "vpk$" | tail -1)" > $F.log 2>&1 & P=$!; trap 'kill $P 2>/dev/null' INT TERM; echo "starts; it is in your lobby in about 40 seconds"
+i=0; while kill -0 $P 2>/dev/null; do sleep 1; i=$((i+1)); [ $i != 75 ] || rm -f "$E/fakemenu.txt"; grep -a -h "VITA lobby\|VITA join: player\|VITA net: photon: in room\|refused\|the first snapshot" "$E"/run-*.txt "$E/log.txt" 2>/dev/null | tail -1 > $F.now; cmp -s $F.now $F.was 2>/dev/null || { cat $F.now; cp $F.now $F.was; }; done; rm -f "$E/appid.txt" "$E/fakemenu.txt" $F.now $F.was; echo "ended"

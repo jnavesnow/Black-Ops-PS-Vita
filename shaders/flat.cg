@@ -1,0 +1,144 @@
+// The last pass (the picture at the screen's size, the tone curve and colours of the vision file from a 16 x 16 x 16 table) and flat things: text, boxes.
+#ifdef V
+void main(float2 p, float2 a, float4 c, uniform float4 to, out float4 o : POSITION, out float2 t : TEXCOORD0, out half4 k : COLOR0) { o = float4(p * to.xy + to.zw, 0, 1); t = a; k = c; }
+#elif defined(LOOK)
+half4 main(float2 t : TEXCOORD0, half4 k : COLOR0, uniform sampler2D s0 : TEXUNIT0, uniform sampler2D s1 : TEXUNIT1
+#ifdef BLOOM
+    , uniform sampler2D s2 : TEXUNIT2
+#endif
+#ifdef SOFT
+    , uniform half much
+#endif
+) {
+    float3 c = tex2D(s0, t).rgb;
+#ifdef BLOOM
+    half3 g = tex2D(s2, t).rgb; c = saturate(sqrt(c * c + g * g));
+#endif
+    float b = c.b * 15, i = floor(b); float2 u = float2(c.r * (15.0 / 256) + (0.5 / 256) + i * (1.0 / 16), c.g * (15.0 / 16) + 0.5 / 16); half3 x = tex2D(s1, u).rgb, y = tex2D(s1, float2(u.x + 1.0 / 16, u.y)).rgb; 
+#ifdef SOFT
+    return half4(lerp(x, y, (half)(b - i)), much);
+#else
+    return half4(lerp(x, y, (half)(b - i)), 1);
+#endif
+}
+#elif defined(COPY)
+#ifdef BLOOM
+half4 main(float2 t : TEXCOORD0, uniform sampler2D s0 : TEXUNIT0, uniform sampler2D s2 : TEXUNIT2) { half3 c = tex2D(s0, t).rgb, b = tex2D(s2, t).rgb; return half4(saturate(sqrt(c * c + b * b)), 1); }
+#else
+half4 main(float2 t : TEXCOORD0, uniform sampler2D s0 : TEXUNIT0) { return half4(tex2D(s0, t).rgb, 1); }
+#endif
+// The glow of bright places, as the original's RB_ProcessBloom...LDR: smaller, remapped, blurred across and down, smoothed. Its targets hold 16 bits a colour, these hold the square root in 8.
+#elif defined(B1)
+half4 main(float2 t : TEXCOORD0, uniform float4 d, uniform sampler2D s0 : TEXUNIT0) { half3 a = tex2D(s0, t + d.xy).rgb, b = tex2D(s0, t + d.zy).rgb, c = tex2D(s0, t + d.xw).rgb, e = tex2D(s0, t + d.zw).rgb; return half4(sqrt((a * a + b * b + c * c + e * e) * 0.25), 1); }
+#elif defined(B2)
+float3 sq(sampler2D s, float2 t) { half3 c = tex2D(s, t).rgb; return c * c; }
+float4 main(float2 t : TEXCOORD0, uniform float4 d, uniform float4 c5, uniform float4 c6, uniform float4 c7, uniform float4 c8, uniform float4 c9, uniform float4 c10, uniform float4 c11, uniform float4 c20, uniform float4 c21, uniform sampler2D s0 : TEXUNIT0)
+{
+    float3 c = sq(s0, t) * 0.25 + (sq(s0, t + float2(d.x, 0)) + sq(s0, t + float2(d.z, 0)) + sq(s0, t + float2(0, d.y)) + sq(s0, t + float2(0, d.w))) * 0.125 + (sq(s0, t + d.xy) + sq(s0, t + d.zy) + sq(s0, t + d.xw) + sq(s0, t + d.zw)) * 0.0625; c *= 0.125;
+    float lum = dot(c.xzy, c6.zzw); float k = saturate(lum * c6.x + c6.y) * c5.w; float4 r; r.xyz = lerp(c, lum.xxx, k); r.w = saturate(dot(c, c5.xyz)); float4 hi = saturate(r * c8 + c9), lo = saturate(r * c7); return sqrt(saturate((pow(lo, c10) * c20 + pow(hi, c11) * c21) * 8));
+}
+#elif defined(B3)
+float4 sq(sampler2D s, float2 t) { half4 c = tex2D(s, t); return c * c; }
+float4 main(float2 t : TEXCOORD0, uniform float4 at, uniform float4 w, uniform float2 dir, uniform float3 scale, uniform float3 tint, uniform sampler2D s0 : TEXUNIT0)
+{
+    float4 r = (sq(s0, t - dir * at.x) + sq(s0, t + dir * at.x)) * w.x + (sq(s0, t - dir * at.y) + sq(s0, t + dir * at.y)) * w.y + (sq(s0, t - dir * at.z) + sq(s0, t + dir * at.z)) * w.z + (sq(s0, t - dir * at.w) + sq(s0, t + dir * at.w)) * w.w; return sqrt(saturate(float4(r.xyz * scale + r.w * tint, r.w)));
+}
+#elif defined(B4)
+half3 sq(sampler2D s, float2 t) { half3 c = tex2D(s, t).rgb; return c * c; }
+half4 main(float2 t : TEXCOORD0, uniform float4 d, uniform float4 e, uniform sampler2D s0 : TEXUNIT0) { return half4(sqrt((sq(s0, t) * 0.25 + sq(s0, t + d.xy) + sq(s0, t + d.zw) + sq(s0, t + e.xy) + sq(s0, t + e.zw)) * 0.235294), 1); }
+#elif defined(PIC)
+half4 main(float2 t : TEXCOORD0, half4 k : COLOR0, uniform sampler2D s0 : TEXUNIT0) { return k * tex2D(s0, t); }
+// Three pictures of the multiplayer display with shaders of their own, as the original's sw4_2d_blood, sw4_2d_flicker (small map while it is jammed) and sw4_2d_overlay_scanline (guided missile's camera). p: two numbers of chance, how far the time is.
+#elif defined(BLOOD)
+half4 main(float2 t : TEXCOORD0, half4 k : COLOR0, uniform sampler2D s0 : TEXUNIT0, uniform sampler2D s1 : TEXUNIT1) { half a = saturate(5 * k.a - 4 * tex2D(s0, t).r); return a * tex2D(s1, t); }
+#elif defined(FLICK)
+half4 main(float2 t : TEXCOORD0, half4 k : COLOR0, uniform float4 p, uniform sampler2D s0 : TEXUNIT0, uniform sampler2D s1 : TEXUNIT1) { half n = tex2D(s0, t * 0.66642 + p.xy).r, q = pow(tex2D(s1, float2(p.z, t.y)).r, 2.62032); return half4(lerp(n, n * q, 0.19 + 0.81 * q).xxx, k.a); }
+#elif defined(SCAN)
+half4 main(float2 t : TEXCOORD0, half4 k : COLOR0, uniform float4 p, uniform sampler2D s0 : TEXUNIT0, uniform sampler2D s1 : TEXUNIT1) { half4 l = tex2D(s0, t + p.z); half4 r = l.y * half4(1, 1, 1, 0.25) * saturate(l.x + 0.4); return (r * 0.25 + tex2Dbias(s1, float4(t * 3.33333 + p.xy, 0, -1.2)) /* as fine as on a screen of 1080 lines */ * (half)p.w) * k.a; }
+// The camera spike's picture, as the original's sw4_2d_extracam: washed out, torn sideways, noise, a bar that runs down. p: two numbers of chance, where to look for the tear and the noise; q: the bar.
+#elif defined(SPIKE)
+half4 main(float2 t : TEXCOORD0, half4 k : COLOR0, uniform float4 p, uniform float2 q, uniform sampler2D s0 : TEXUNIT0, uniform sampler2D s1 : TEXUNIT1, uniform sampler2D s2 : TEXUNIT2)
+{
+    float s = pow(max(tex2D(s1, float2(p.z, t.y)).r, 0.577434) * 2 - 1, 2.8) * 0.02; const half3 m = half3(1, 1, 1) / 3; half3 c = half3(dot(tex2D(s2, float2(t.x + s, t.y)).rgb, m), dot(tex2D(s2, float2(t.x + s * 0.5, t.y)).rgb, m), dot(tex2D(s2, float2(t.x - s * 0.25, t.y)).rgb, m)) * k.rgb * 1.47268;
+    half v = 1 - saturate(pow(length(t * 2 - 1), 0.627303) * 0.207803), z = saturate(max(tex2D(s1, float2(0.13, p.w)).r, 0.577434) * 0.35); c = lerp(c * v, tex2D(s0, t / 1.21472 + p.xy).rgb, z); return half4(1 - (1 - c) * (1 - 0.25 * z * pow(frac(q.x + 1 - t.y), 10)), 1);
+}
+// What a sniper's scope does to the picture, as the original's sw4_2d_reticule_wa2000: bent at the rim, the three colours by different amounts; HOT: the infrared scope's sw4_2d_infrared, bent alike and with grain. p: which part of the picture it covers; q: how far, two numbers of chance.
+#elif defined(LENS)
+float3 seen(sampler2D s0, sampler2D s1, float3 c) { float b = c.b * 15, i = floor(b); float2 u = float2(c.r * (15.0 / 256) + (0.5 / 256) + i * (1.0 / 16), c.g * (15.0 / 16) + 0.5 / 16); half3 x = tex2D(s1, u).rgb, y = tex2D(s1, float2(u.x + 1.0 / 16, u.y)).rgb; return lerp(x, y, (half)(b - i)); }
+half4 main(float2 t : TEXCOORD0, half4 k : COLOR0, uniform float4 p, uniform float4 q, uniform sampler2D s0 : TEXUNIT0, uniform sampler2D s1 : TEXUNIT1, uniform sampler2D s2 : TEXUNIT2
+#ifdef HOT
+    , uniform sampler2D s3 : TEXUNIT3
+#endif
+#ifdef BLOOM
+    , uniform sampler2D s4 : TEXUNIT4
+#endif
+) {
+    const half4 m = tex2D(s0, t); float2 n = float2(m.a * 4.08 - 2.08, m.g * 4.06452 - 2.06452) * q.x; const float2 b = p.xy + t * p.zw;
+#ifdef HOT
+    float3 c = tex2D(s2, b - n).rgb;
+#else
+    n *= k.a; float3 c = float3(tex2D(s2, b - n * 0.9).r, tex2D(s2, b - n).g, tex2D(s2, b - n * 1.1).b);
+#endif
+#ifdef BLOOM
+    const half3 g = tex2D(s4, b - n).rgb; c = saturate(sqrt(c * c + g * g));
+#endif
+    c = seen(s0, s1, c);
+#ifdef HOT
+    return half4(c + tex2D(s3, t / 0.75 + q.yz).rgb * 0.5, k.a);
+#else
+    return half4(c, 1);
+#endif
+}
+// What a script lays over the whole picture (the PC's generic_filter_...): BINO binoculars, HAZ the glass of a protective mask, ICE frost that grows from the edge, BULGE a face through the glass of a car. s0: the scene, s1: the look, s2: the glow, s3, s4: the filter's own pictures.
+#elif defined(FILT)
+float3 seen(sampler2D s0, sampler2D s1, float3 c) { float b = c.b * 15, i = floor(b); float2 u = float2(c.r * (15.0 / 256) + (0.5 / 256) + i * (1.0 / 16), c.g * (15.0 / 16) + 0.5 / 16); half3 x = tex2D(s1, u).rgb, y = tex2D(s1, float2(u.x + 1.0 / 16, u.y)).rgb; return lerp(x, y, (half)(b - i)); }
+#ifdef BLOOM
+float3 glow(sampler2D s2, float2 u, float3 c) { const half3 g = tex2D(s2, u).rgb; return saturate(sqrt(c * c + g * g)); }
+#define SEEN(u) seen(s0, s1, glow(s2, u, tex2D(s0, u).rgb))
+#else
+#define SEEN(u) seen(s0, s1, tex2D(s0, u).rgb)
+#endif
+half4 main(float2 t : TEXCOORD0, uniform float4 p, uniform sampler2D s0 : TEXUNIT0, uniform sampler2D s1 : TEXUNIT1, uniform sampler2D s3 : TEXUNIT3
+#ifdef BLOOM
+    , uniform sampler2D s2 : TEXUNIT2
+#endif
+#ifdef BINO
+    , uniform sampler2D s4 : TEXUNIT4
+#endif
+) {
+#if defined(HAZ)
+    const half4 m = tex2D(s3, t); const float2 u = t - float2(m.a * 4.08 - 2.08, m.g * 4.06452 - 2.06452) * p.x; return half4(half3(SEEN(u)), 1);
+#elif defined(ICE)
+    const float4 i = tex2D(s3, t); float k = saturate((min(p.x, 1) * 2 + i.a - 1) * 5); k *= k; k *= k; const float h = 1 - i.a * k; const float2 d = float2(ddx(h), ddy(h)), u = saturate(t + d / max(length(d), 0.000001) * (h * 0.015)); return half4(half3(lerp(SEEN(u), i.rgb, i.a * k)), 1);
+#elif defined(BINO)
+    const float2 r = t * 2 - 1; const float d = length(r); const float2 u = r * (0.5 - 0.05 * d) + 0.5; float3 c = float3(tex2D(s0, r * (0.5 - 0.045 * d) + 0.5).r, tex2D(s0, u).g, tex2D(s0, r * (0.5 - 0.055 * d) + 0.5).b);
+#ifdef BLOOM
+    c = glow(s2, u, c);
+#endif
+    c = seen(s0, s1, c); const half4 w = tex2D(s4, t), o = tex2D(s3, t); c = lerp(c, w.rrr, w.b) * (w.g * 7.5 * dot(tex2D(s0, t).rgb, 0.3334) + 1); return half4(half3(lerp(c, o.rgb, o.a)), 1);
+#else
+    const float m = pow(saturate(tex2D(s3, t).r + 0.2), 0.3), a = p.x, b = p.y; const float2 e = t - 0.5, u = e * (1 - 0.15 * a * m) + 0.5, v = e * float2(1 - 0.6 * b * m, 1 - 0.4 * b * m) + 0.5;
+    const float3 w = SEEN(v) * (1.25 * sqrt(b) * (b + 1)), q = SEEN(u) * (1 + 0.35 * a); const float3 x = pow(max(lerp(q, dot(q, 0.334) - q, a * a) + w * 0.5, 0), 1 + 0.5 * a); return half4(half3(saturate(x * (1 + a * float3(0.5, 0.4, 0.3)))), 1);
+#endif
+}
+// The room in the visor of the pilot's helmet, added to the picture (the PC's sw4_2d_helmet_postfx). l, u, r: where the camera looks, its up and its right side.
+#elif defined(HELM)
+half4 main(float2 t : TEXCOORD0, uniform float3 l, uniform float3 u, uniform float3 s, uniform sampler2D s0 : TEXUNIT0, uniform sampler2D s1 : TEXUNIT1) {
+    const half4 m = tex2D(s0, t); const float2 h = float2(m.a * 4.08 - 2.08, m.g * 4.06452 - 2.06452) * 0.25, e = t * 2 - 1; const float3 n = normalize(u * h.y - s * h.x - l), v = normalize(-s * e.x - l * 0.75 - u * e.y), r = v - 2 * dot(v, n) * n;
+    const float3 q = r.xzy; return half4(tex2D(s1, q.xy * float2(0.5, -0.5) / length(q + float3(0, 0, 1)) + 0.5).rgb * 0.35, 1);
+}
+// A film in a frame that grows out of the middle of the picture until it fills it (the PC's sw4_2d_pentagon_fullscreen).
+#elif defined(OPEN)
+half4 main(float2 t : TEXCOORD0, uniform float4 p, uniform sampler2D s0 : TEXUNIT0, uniform sampler2D s1 : TEXUNIT1) { return half4(tex2D(s0, t).rgb, lerp(tex2D(s1, t).r, p.x, p.x * p.x)); }
+// What lies behind a page of the menus, blurred and darker towards the corners, as the original's sw4_2d_ui_mp_blur (Radius 0.42) after its RB_GaussianFilterImage. p: a step across or down, how far the page is open, how much darker; w: the weights.
+#elif defined(BLUR)
+half4 main(float2 t : TEXCOORD0, uniform float4 p, uniform half4 w, uniform sampler2D s0 : TEXUNIT0)
+{
+    half3 c = 0; for (int i = 0; i < 4; ++i) { const float2 d = p.xy * (i + 0.5); c += (tex2D(s0, t + d).rgb + tex2D(s0, t - d).rgb) * w[i]; }
+    const float2 e = t - 0.5; return half4(c * (half)(saturate(1 - p.z * dot(e, e) / (1 - 0.58 * p.z)) * (1 - p.w * p.z)), 1);
+}
+#elif defined(TEXT)
+half4 main(float2 t : TEXCOORD0, half4 k : COLOR0, uniform sampler2D s0 : TEXUNIT0) { return half4(k.rgb, k.a * tex2D(s0, t).r); }
+#else
+half4 main(half4 k : COLOR0) { return k; }
+#endif

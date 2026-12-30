@@ -1,0 +1,9 @@
+c_rus_fullahead_patrenko_fb_gas
+c_usa_blackops_body2_fb_gassed
+c_usa_rebirth_hazmat_head_gas
+defaultactor
+defaultvehicle
+grenade_bag
+p_glo_bullet_tip
+void
+weapon_parabolic_knife

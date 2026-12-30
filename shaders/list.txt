@@ -1,0 +1,411 @@
+w0_v v world.cg V N=0
+wn_v v world.cg V N=0 ONE
+w1_v v world.cg V N=1
+wq_v v world.cg V Q N=0
+w2_v v world.cg V N=2
+w3_v v world.cg V N=3
+wu_v v world.cg V U N=0
+wk_v v world.cg V U AT N=0
+ws_v v world.cg V S N=0
+m0_v v world.cg V M N=0
+m0i_v v world.cg V M I N=0
+mu_v v world.cg V M U N=0
+k0_v v world.cg V M K=4 N=0
+k1_v v world.cg V M K=1 N=0
+ku_v v world.cg V M K=4 U N=0
+m0e_v v world.cg V M E N=0
+k0e_v v world.cg V M K=4 E N=0
+k1e_v v world.cg V M K=1 E N=0
+mb_f f world.cg M
+mr_f f world.cg M
+mre_f f world.cg M E
+mt_f f world.cg M CUT
+mu_f f world.cg M U
+mua_f f world.cg M U ADD
+mub_f f world.cg M U
+muc_f f world.cg M U CUT
+mum_f f world.cg M U MUL
+mtv_f f world.cg M U TV
+s_f f world.cg S
+u_f f world.cg U
+ua_f f world.cg U ADD
+ub_f f world.cg U
+uc_f f world.cg U CUT
+um_f f world.cg U MUL
+wb_f f world.cg W
+wbb_f f world.cg W L0=B
+wq_f f world.cg W Q
+wo_v v world.cg V O N=0
+wo_f f world.cg W O
+wbbd_f f world.cg W L0=B DYN
+wbd_f f world.cg W DYN
+wr_f f world.cg W
+wra_f f world.cg W L0=A
+wrad_f f world.cg W L0=A DYN
+wram_f f world.cg W L0=A L1=M
+wramd_f f world.cg W L0=A L1=M DYN
+wramm_f f world.cg W L0=A L1=M L2=M
+wrb_f f world.cg W L0=B
+wrbb_f f world.cg W L0=B L1=B
+wrbbd_f f world.cg W L0=B L1=B DYN
+wrbbm_f f world.cg W L0=B L1=B L2=M
+wrbbmd_f f world.cg W L0=B L1=B L2=M DYN
+wrbd_f f world.cg W L0=B DYN
+wrbm_f f world.cg W L0=B L1=M
+wrbmd_f f world.cg W L0=B L1=M DYN
+wrbmm_f f world.cg W L0=B L1=M L2=M
+wrbmmd_f f world.cg W L0=B L1=M L2=M DYN
+wrbt_f f world.cg W L0=B L1=T
+wrbtd_f f world.cg W L0=B L1=T DYN
+wrd_f f world.cg W DYN
+wrm_f f world.cg W L0=M
+wrmb_f f world.cg W L0=M L1=B
+wrmbd_f f world.cg W L0=M L1=B DYN
+wrmd_f f world.cg W L0=M DYN
+wrmm_f f world.cg W L0=M L1=M
+wrmmd_f f world.cg W L0=M L1=M DYN
+wrmmm_f f world.cg W L0=M L1=M L2=M
+wrmmmd_f f world.cg W L0=M L1=M L2=M DYN
+wrmt_f f world.cg W L0=M L1=T
+wrmtd_f f world.cg W L0=M L1=T DYN
+wrt_f f world.cg W L0=T
+wrtb_f f world.cg W L0=T L1=B
+wrtbd_f f world.cg W L0=T L1=B DYN
+wrtd_f f world.cg W L0=T DYN
+wrtm_f f world.cg W L0=T L1=M
+wrtmd_f f world.cg W L0=T L1=M DYN
+wrtmm_f f world.cg W L0=T L1=M L2=M
+wrtmmd_f f world.cg W L0=T L1=M L2=M DYN
+wt_f f world.cg W CUT
+wtd_f f world.cg W CUT DYN
+wtt_f f world.cg W CUT L0=T
+wbt_f f world.cg W L0=T
+wbtd_f f world.cg W L0=T DYN
+wtb_f f world.cg W CUT L0=B
+wttd_f f world.cg W CUT L0=T DYN
+wbbtd_f f world.cg W L0=B L1=T DYN
+wraa_f f world.cg W L0=A L1=A
+wrbad_f f world.cg W L0=B L1=A DYN
+wrmad_f f world.cg W L0=M L1=A DYN
+wrtt_f f world.cg W L0=T L1=T
+wrttd_f f world.cg W L0=T L1=T DYN
+flat_v v flat.cg V
+look_f f flat.cg LOOK
+lookb_f f flat.cg LOOK BLOOM
+soft_f f flat.cg LOOK SOFT
+softb_f f flat.cg LOOK BLOOM SOFT
+copy_f f flat.cg COPY
+copyb_f f flat.cg COPY BLOOM
+glow1_f f flat.cg B1
+glow2_f f flat.cg B2
+glow3_f f flat.cg B3
+glow4_f f flat.cg B4
+text_f f flat.cg TEXT
+flat_f f flat.cg FLAT
+pic_f f flat.cg PIC
+wz_v v world.cg V Z
+z_f f world.cg Z
+fx_v v fx.cg V
+fc_v v fx.cg V C
+fxb_f f fx.cg F
+fxa_f f fx.cg F A
+fxd_f f fx.cg F D
+fxs_v v fx.cg V S
+fcs_v v fx.cg V C S
+fxbs_f f fx.cg F S
+fxas_f f fx.cg F A S
+fxds_f f fx.cg F D S
+fw_v v fx.cg V W
+fwc_f f fx.cg F W
+fwcb_f f fx.cg F W BLOOM
+fwl_f f fx.cg F W LOOK
+fwlb_f f fx.cg F W LOOK BLOOM
+blood_f f flat.cg BLOOD
+flick_f f flat.cg FLICK
+scan_f f flat.cg SCAN
+spike_f f flat.cg SPIKE
+blur_f f flat.cg BLUR
+mbp_f f world.cg M PRE
+wbp_f f world.cg W PRE
+wbdp_f f world.cg W PRE DYN
+wbbp_f f world.cg W PRE L0=B
+wbbdp_f f world.cg W PRE L0=B DYN
+wbtp_f f world.cg W PRE L0=T
+wbtdp_f f world.cg W PRE L0=T DYN
+wbbbp_f f world.cg W PRE L0=B L1=B
+wbbbdp_f f world.cg W PRE L0=B L1=B DYN
+wbbtp_f f world.cg W PRE L0=B L1=T
+wbbtdp_f f world.cg W PRE L0=B L1=T DYN
+wtbp_f f world.cg W PRE CUT L0=B
+wtbdp_f f world.cg W PRE CUT L0=B DYN
+wttt_f f world.cg W CUT L0=T L1=T
+wttp_f f world.cg W PRE CUT L0=T
+wttdp_f f world.cg W PRE CUT L0=T DYN
+mc_v v world.cg V C
+mc_f f world.cg F C
+wrba_f f world.cg W L0=B L1=A
+wrbma_f f world.cg W L0=B L1=M L2=A
+wrbmad_f f world.cg W L0=B L1=M L2=A DYN
+wrma_f f world.cg W L0=M L1=A
+wrta_f f world.cg W L0=T L1=A
+wrtad_f f world.cg W L0=T L1=A DYN
+wv_v v world.cg V N=0 SLIDE
+wf_v v world.cg V R N=0
+wf_f f world.cg W R
+wg_v v world.cg V U N=0 G
+wg_f f world.cg U G
+wqa_f f world.cg W Q EDGE
+lens_f f flat.cg LENS
+lensb_f f flat.cg LENS BLOOM
+hot_f f flat.cg LENS HOT
+hotb_f f flat.cg LENS HOT BLOOM
+ma_f f world.cg M ADD
+wrbmbd_f f world.cg W L0=B L1=M L2=B DYN
+wrbmb_f f world.cg W L0=B L1=M L2=B
+wrmam_f f world.cg W L0=M L1=A L2=M
+wrmmb_f f world.cg W L0=M L1=M L2=B
+wrmmbd_f f world.cg W L0=M L1=M L2=B DYN
+wrmtm_f f world.cg W L0=M L1=T L2=M
+wrmtmd_f f world.cg W L0=M L1=T L2=M DYN
+wrtbm_f f world.cg W L0=T L1=B L2=M
+wrtbmd_f f world.cg W L0=T L1=B L2=M DYN
+wrttm_f f world.cg W L0=T L1=T L2=M
+wrttmd_f f world.cg W L0=T L1=T L2=M DYN
+wtttd_f f world.cg W CUT L0=T L1=T DYN
+muh_v v world.cg V M U N=0 FLIP
+kuh_v v world.cg V M K=4 U N=0 FLIP
+wuh_v v world.cg V U N=0 FLIP
+mh_f f world.cg M U FLIP
+wh_f f world.cg U FLIP
+mi_f f world.cg M U FILM
+mo_f f world.cg M U FILM OVER
+mq_f f world.cg M U FILM OVER PLAIN
+we_f f world.cg U LETTERS
+haz_f f flat.cg FILT HAZ
+hazb_f f flat.cg FILT HAZ BLOOM
+ice_f f flat.cg FILT ICE
+iceb_f f flat.cg FILT ICE BLOOM
+bino_f f flat.cg FILT BINO
+binob_f f flat.cg FILT BINO BLOOM
+bulge_f f flat.cg FILT BULGE
+bulgeb_f f flat.cg FILT BULGE BLOOM
+helm_f f flat.cg HELM
+open_f f flat.cg OPEN
+wqu_f f world.cg W Q UNDER
+ks_v v world.cg V DOT
+sg_f f world.cg DOT
+k0c_v v world.cg V M K=4 D N=0
+k1c_v v world.cg V M K=1 D N=0
+k0ec_v v world.cg V M K=4 E D N=0
+k1ec_v v world.cg V M K=1 E D N=0
+mrc_f f world.cg M D
+mrec_f f world.cg M E D
+sh_f f world.cg SHADE
+w0x_v v world.cg V N=0 FLASH=1
+wnx_v v world.cg V N=0 ONE FLASH=1
+w1x_v v world.cg V N=1 FLASH=1
+w2x_v v world.cg V N=2 FLASH=1
+w3x_v v world.cg V N=3 FLASH=1
+m0x_v v world.cg V M N=0 FLASH=1
+m0ix_v v world.cg V M I N=0 FLASH=1
+k0x_v v world.cg V M K=4 N=0 FLASH=1
+k1x_v v world.cg V M K=1 N=0 FLASH=1
+m0ex_v v world.cg V M E N=0 FLASH=1
+k0ex_v v world.cg V M K=4 E N=0 FLASH=1
+k1ex_v v world.cg V M K=1 E N=0 FLASH=1
+wbx_f f world.cg W FLASH=1
+wbbx_f f world.cg W L0=B FLASH=1
+wbbdx_f f world.cg W L0=B DYN FLASH=1
+wbdx_f f world.cg W DYN FLASH=1
+wrx_f f world.cg W FLASH=1
+wrax_f f world.cg W L0=A FLASH=1
+wradx_f f world.cg W L0=A DYN FLASH=1
+wramx_f f world.cg W L0=A L1=M FLASH=1
+wramdx_f f world.cg W L0=A L1=M DYN FLASH=1
+wrammx_f f world.cg W L0=A L1=M L2=M FLASH=1
+wrbx_f f world.cg W L0=B FLASH=1
+wrbbx_f f world.cg W L0=B L1=B FLASH=1
+wrbbdx_f f world.cg W L0=B L1=B DYN FLASH=1
+wrbbmx_f f world.cg W L0=B L1=B L2=M FLASH=1
+wrbbmdx_f f world.cg W L0=B L1=B L2=M DYN FLASH=1
+wrbdx_f f world.cg W L0=B DYN FLASH=1
+wrbmx_f f world.cg W L0=B L1=M FLASH=1
+wrbmdx_f f world.cg W L0=B L1=M DYN FLASH=1
+wrbmmx_f f world.cg W L0=B L1=M L2=M FLASH=1
+wrbmmdx_f f world.cg W L0=B L1=M L2=M DYN FLASH=1
+wrbtx_f f world.cg W L0=B L1=T FLASH=1
+wrbtdx_f f world.cg W L0=B L1=T DYN FLASH=1
+wrdx_f f world.cg W DYN FLASH=1
+wrmx_f f world.cg W L0=M FLASH=1
+wrmbx_f f world.cg W L0=M L1=B FLASH=1
+wrmbdx_f f world.cg W L0=M L1=B DYN FLASH=1
+wrmdx_f f world.cg W L0=M DYN FLASH=1
+wrmmx_f f world.cg W L0=M L1=M FLASH=1
+wrmmdx_f f world.cg W L0=M L1=M DYN FLASH=1
+wrmmmx_f f world.cg W L0=M L1=M L2=M FLASH=1
+wrmmmdx_f f world.cg W L0=M L1=M L2=M DYN FLASH=1
+wrmtx_f f world.cg W L0=M L1=T FLASH=1
+wrmtdx_f f world.cg W L0=M L1=T DYN FLASH=1
+wrtx_f f world.cg W L0=T FLASH=1
+wrtbx_f f world.cg W L0=T L1=B FLASH=1
+wrtbdx_f f world.cg W L0=T L1=B DYN FLASH=1
+wrtdx_f f world.cg W L0=T DYN FLASH=1
+wrtmx_f f world.cg W L0=T L1=M FLASH=1
+wrtmdx_f f world.cg W L0=T L1=M DYN FLASH=1
+wrtmmx_f f world.cg W L0=T L1=M L2=M FLASH=1
+wrtmmdx_f f world.cg W L0=T L1=M L2=M DYN FLASH=1
+wtx_f f world.cg W CUT FLASH=1
+wtdx_f f world.cg W CUT DYN FLASH=1
+wttx_f f world.cg W CUT L0=T FLASH=1
+wbtx_f f world.cg W L0=T FLASH=1
+wbtdx_f f world.cg W L0=T DYN FLASH=1
+wtbx_f f world.cg W CUT L0=B FLASH=1
+wttdx_f f world.cg W CUT L0=T DYN FLASH=1
+wbbtdx_f f world.cg W L0=B L1=T DYN FLASH=1
+wraax_f f world.cg W L0=A L1=A FLASH=1
+wrbadx_f f world.cg W L0=B L1=A DYN FLASH=1
+wrmadx_f f world.cg W L0=M L1=A DYN FLASH=1
+wrttx_f f world.cg W L0=T L1=T FLASH=1
+wrttdx_f f world.cg W L0=T L1=T DYN FLASH=1
+wbpx_f f world.cg W PRE FLASH=1
+wbdpx_f f world.cg W PRE DYN FLASH=1
+wbbpx_f f world.cg W PRE L0=B FLASH=1
+wbbdpx_f f world.cg W PRE L0=B DYN FLASH=1
+wbtpx_f f world.cg W PRE L0=T FLASH=1
+wbtdpx_f f world.cg W PRE L0=T DYN FLASH=1
+wbbbpx_f f world.cg W PRE L0=B L1=B FLASH=1
+wbbbdpx_f f world.cg W PRE L0=B L1=B DYN FLASH=1
+wbbtpx_f f world.cg W PRE L0=B L1=T FLASH=1
+wbbtdpx_f f world.cg W PRE L0=B L1=T DYN FLASH=1
+wtbpx_f f world.cg W PRE CUT L0=B FLASH=1
+wtbdpx_f f world.cg W PRE CUT L0=B DYN FLASH=1
+wtttx_f f world.cg W CUT L0=T L1=T FLASH=1
+wttpx_f f world.cg W PRE CUT L0=T FLASH=1
+wttdpx_f f world.cg W PRE CUT L0=T DYN FLASH=1
+wrbax_f f world.cg W L0=B L1=A FLASH=1
+wrbmax_f f world.cg W L0=B L1=M L2=A FLASH=1
+wrbmadx_f f world.cg W L0=B L1=M L2=A DYN FLASH=1
+wrmax_f f world.cg W L0=M L1=A FLASH=1
+wrtax_f f world.cg W L0=T L1=A FLASH=1
+wrtadx_f f world.cg W L0=T L1=A DYN FLASH=1
+wvx_v v world.cg V N=0 SLIDE FLASH=1
+wrbmbdx_f f world.cg W L0=B L1=M L2=B DYN FLASH=1
+wrbmbx_f f world.cg W L0=B L1=M L2=B FLASH=1
+wrmamx_f f world.cg W L0=M L1=A L2=M FLASH=1
+wrmmbx_f f world.cg W L0=M L1=M L2=B FLASH=1
+wrmmbdx_f f world.cg W L0=M L1=M L2=B DYN FLASH=1
+wrmtmx_f f world.cg W L0=M L1=T L2=M FLASH=1
+wrmtmdx_f f world.cg W L0=M L1=T L2=M DYN FLASH=1
+wrtbmx_f f world.cg W L0=T L1=B L2=M FLASH=1
+wrtbmdx_f f world.cg W L0=T L1=B L2=M DYN FLASH=1
+wrttmx_f f world.cg W L0=T L1=T L2=M FLASH=1
+wrttmdx_f f world.cg W L0=T L1=T L2=M DYN FLASH=1
+wtttdx_f f world.cg W CUT L0=T L1=T DYN FLASH=1
+k0cx_v v world.cg V M K=4 D N=0 FLASH=1
+k1cx_v v world.cg V M K=1 D N=0 FLASH=1
+k0ecx_v v world.cg V M K=4 E D N=0 FLASH=1
+k1ecx_v v world.cg V M K=1 E D N=0 FLASH=1
+w0y_v v world.cg V N=0 FLASH=2
+wny_v v world.cg V N=0 ONE FLASH=2
+w1y_v v world.cg V N=1 FLASH=2
+w2y_v v world.cg V N=2 FLASH=2
+w3y_v v world.cg V N=3 FLASH=2
+m0y_v v world.cg V M N=0 FLASH=2
+m0iy_v v world.cg V M I N=0 FLASH=2
+k0y_v v world.cg V M K=4 N=0 FLASH=2
+k1y_v v world.cg V M K=1 N=0 FLASH=2
+m0ey_v v world.cg V M E N=0 FLASH=2
+k0ey_v v world.cg V M K=4 E N=0 FLASH=2
+k1ey_v v world.cg V M K=1 E N=0 FLASH=2
+wby_f f world.cg W FLASH=2
+wbby_f f world.cg W L0=B FLASH=2
+wbbdy_f f world.cg W L0=B DYN FLASH=2
+wbdy_f f world.cg W DYN FLASH=2
+wry_f f world.cg W FLASH=2
+wray_f f world.cg W L0=A FLASH=2
+wrady_f f world.cg W L0=A DYN FLASH=2
+wramy_f f world.cg W L0=A L1=M FLASH=2
+wramdy_f f world.cg W L0=A L1=M DYN FLASH=2
+wrammy_f f world.cg W L0=A L1=M L2=M FLASH=2
+wrby_f f world.cg W L0=B FLASH=2
+wrbby_f f world.cg W L0=B L1=B FLASH=2
+wrbbdy_f f world.cg W L0=B L1=B DYN FLASH=2
+wrbbmy_f f world.cg W L0=B L1=B L2=M FLASH=2
+wrbbmdy_f f world.cg W L0=B L1=B L2=M DYN FLASH=2
+wrbdy_f f world.cg W L0=B DYN FLASH=2
+wrbmy_f f world.cg W L0=B L1=M FLASH=2
+wrbmdy_f f world.cg W L0=B L1=M DYN FLASH=2
+wrbmmy_f f world.cg W L0=B L1=M L2=M FLASH=2
+wrbmmdy_f f world.cg W L0=B L1=M L2=M DYN FLASH=2
+wrbty_f f world.cg W L0=B L1=T FLASH=2
+wrbtdy_f f world.cg W L0=B L1=T DYN FLASH=2
+wrdy_f f world.cg W DYN FLASH=2
+wrmy_f f world.cg W L0=M FLASH=2
+wrmby_f f world.cg W L0=M L1=B FLASH=2
+wrmbdy_f f world.cg W L0=M L1=B DYN FLASH=2
+wrmdy_f f world.cg W L0=M DYN FLASH=2
+wrmmy_f f world.cg W L0=M L1=M FLASH=2
+wrmmdy_f f world.cg W L0=M L1=M DYN FLASH=2
+wrmmmy_f f world.cg W L0=M L1=M L2=M FLASH=2
+wrmmmdy_f f world.cg W L0=M L1=M L2=M DYN FLASH=2
+wrmty_f f world.cg W L0=M L1=T FLASH=2
+wrmtdy_f f world.cg W L0=M L1=T DYN FLASH=2
+wrty_f f world.cg W L0=T FLASH=2
+wrtby_f f world.cg W L0=T L1=B FLASH=2
+wrtbdy_f f world.cg W L0=T L1=B DYN FLASH=2
+wrtdy_f f world.cg W L0=T DYN FLASH=2
+wrtmy_f f world.cg W L0=T L1=M FLASH=2
+wrtmdy_f f world.cg W L0=T L1=M DYN FLASH=2
+wrtmmy_f f world.cg W L0=T L1=M L2=M FLASH=2
+wrtmmdy_f f world.cg W L0=T L1=M L2=M DYN FLASH=2
+wty_f f world.cg W CUT FLASH=2
+wtdy_f f world.cg W CUT DYN FLASH=2
+wtty_f f world.cg W CUT L0=T FLASH=2
+wbty_f f world.cg W L0=T FLASH=2
+wbtdy_f f world.cg W L0=T DYN FLASH=2
+wtby_f f world.cg W CUT L0=B FLASH=2
+wttdy_f f world.cg W CUT L0=T DYN FLASH=2
+wbbtdy_f f world.cg W L0=B L1=T DYN FLASH=2
+wraay_f f world.cg W L0=A L1=A FLASH=2
+wrbady_f f world.cg W L0=B L1=A DYN FLASH=2
+wrmady_f f world.cg W L0=M L1=A DYN FLASH=2
+wrtty_f f world.cg W L0=T L1=T FLASH=2
+wrttdy_f f world.cg W L0=T L1=T DYN FLASH=2
+wbpy_f f world.cg W PRE FLASH=2
+wbdpy_f f world.cg W PRE DYN FLASH=2
+wbbpy_f f world.cg W PRE L0=B FLASH=2
+wbbdpy_f f world.cg W PRE L0=B DYN FLASH=2
+wbtpy_f f world.cg W PRE L0=T FLASH=2
+wbtdpy_f f world.cg W PRE L0=T DYN FLASH=2
+wbbbpy_f f world.cg W PRE L0=B L1=B FLASH=2
+wbbbdpy_f f world.cg W PRE L0=B L1=B DYN FLASH=2
+wbbtpy_f f world.cg W PRE L0=B L1=T FLASH=2
+wbbtdpy_f f world.cg W PRE L0=B L1=T DYN FLASH=2
+wtbpy_f f world.cg W PRE CUT L0=B FLASH=2
+wtbdpy_f f world.cg W PRE CUT L0=B DYN FLASH=2
+wttty_f f world.cg W CUT L0=T L1=T FLASH=2
+wttpy_f f world.cg W PRE CUT L0=T FLASH=2
+wttdpy_f f world.cg W PRE CUT L0=T DYN FLASH=2
+wrbay_f f world.cg W L0=B L1=A FLASH=2
+wrbmay_f f world.cg W L0=B L1=M L2=A FLASH=2
+wrbmady_f f world.cg W L0=B L1=M L2=A DYN FLASH=2
+wrmay_f f world.cg W L0=M L1=A FLASH=2
+wrtay_f f world.cg W L0=T L1=A FLASH=2
+wrtady_f f world.cg W L0=T L1=A DYN FLASH=2
+wvy_v v world.cg V N=0 SLIDE FLASH=2
+wrbmbdy_f f world.cg W L0=B L1=M L2=B DYN FLASH=2
+wrbmby_f f world.cg W L0=B L1=M L2=B FLASH=2
+wrmamy_f f world.cg W L0=M L1=A L2=M FLASH=2
+wrmmby_f f world.cg W L0=M L1=M L2=B FLASH=2
+wrmmbdy_f f world.cg W L0=M L1=M L2=B DYN FLASH=2
+wrmtmy_f f world.cg W L0=M L1=T L2=M FLASH=2
+wrmtmdy_f f world.cg W L0=M L1=T L2=M DYN FLASH=2
+wrtbmy_f f world.cg W L0=T L1=B L2=M FLASH=2
+wrtbmdy_f f world.cg W L0=T L1=B L2=M DYN FLASH=2
+wrttmy_f f world.cg W L0=T L1=T L2=M FLASH=2
+wrttmdy_f f world.cg W L0=T L1=T L2=M DYN FLASH=2
+wtttdy_f f world.cg W CUT L0=T L1=T DYN FLASH=2
+k0cy_v v world.cg V M K=4 D N=0 FLASH=2
+k1cy_v v world.cg V M K=1 D N=0 FLASH=2
+k0ecy_v v world.cg V M K=4 E D N=0 FLASH=2
+k1ecy_v v world.cg V M K=1 E D N=0 FLASH=2

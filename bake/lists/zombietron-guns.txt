@@ -1,0 +1,14 @@
+t5_weapon_1911_viewmodel
+t5_weapon_ak47_viewmodel
+t5_weapon_carry_minigun_viewmodel
+t5_weapon_ex41_viewmodel
+t5_weapon_m60e3_viewmodel
+t5_weapon_spas_viewmodel
+viewhands_usmc
+viewmodel_default
+viewmodel_hands_no_model
+viewmodel_m67
+viewmodel_rpg7
+viewmodel_satchel_charge
+viewmodel_usa_flamethrower
+viewmodel_usa_ray_gun

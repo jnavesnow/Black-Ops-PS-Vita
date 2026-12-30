@@ -1,0 +1,4 @@
+// bake/art.cpp: writes pictures of the game's menus as raw RGBA, for the bubble and the start screen (bake/art.sh).   build/art-out <folder> <image name>...
+#include "tex.h"
+int main(int n, char **a) { Zones Z; Z.add(getenv("ZONE") ? getenv("ZONE") : "build/kbz/frontend.kbz"); if (FILE *f = fopen("build/kbz/code_post_gfx.kbz", "rb")) fclose(f), Z.add("build/kbz/code_post_gfx.kbz"); zipAll(std::string(getenv("HOME")) + "/Documents/Call of Duty - Black Ops/main");
+    for (int i = 2; i < n; ++i) { Image *m = Z.find<Image>(A_IMAGE, a[i]); if (!m) { printf("%s: none\n", a[i]); continue; } Picture p = picture(m, 4096); if (!p.ok) { printf("%s: no picture\n", a[i]); continue; } FILE *f = fopen((std::string(a[1]) + "/" + a[i] + ".raw").c_str(), "wb"); fwrite(p.l[0].p.data(), 1, p.l[0].p.size(), f); fclose(f); printf("%s %d %d\n", a[i], p.l[0].w, p.l[0].h); } }

@@ -1,0 +1,16 @@
+#!/bin/sh
+# bake/video.sh: the game's Bink videos as H.264 + AAC, which the Vita has a chip for -> build/video/*.mp4. frontend: the 8 x 8 little films of the main menu's screens (from the zone, build/raw), 20 s in a circle.
+# The films' second sound track are the back speakers of the PC: laid over the first, as two speakers get them.
+cd "$(dirname "$0")/.."; V="${GAME:-$HOME/Documents/Call of Duty - Black Ops}/main/video"; O=build/video; mkdir -p $O; X="-c:v libx264 -preset slow -profile:v main -level 3.1 -pix_fmt yuv420p -bf 1 -refs 2 -colorspace smpte170m -movflags +faststart"
+[ $O/frontend.mp4 -nt build/gsc/frontend__bik_frontend.bik ] || ffmpeg -v error -y -i build/gsc/frontend__bik_frontend.bik -an -vf scale=1024:720:flags=area:out_color_matrix=bt601,setsar=1 $X -b:v 5M -maxrate 8M -bufsize 8M -g 30 $O/frontend.mp4
+# The same for the interrogations between the missions (int_screens, 8 x 8 as well).
+[ $O/int_screens.mp4 -nt "$V/int_screens.bik" ] || ffmpeg -nostdin -v error -y -i "$V/int_screens.bik" -an -vf scale=1024:720:flags=area:out_color_matrix=bt601,setsar=1 $X -b:v 5M -maxrate 8M -bufsize 8M -g 30 $O/int_screens.mp4
+MISSIONS="cuba vorkuta pentagon flashpoint khe_sanh hue_city kowloon fullahead creek_1 river wmd_sr71 wmd pow rebirth Int_escape underwaterbase outro so_narrative1_frontend so_narrative2_frontend so_narrative3_frontend so_narrative4_frontend so_narrative5_frontend"
+MID="mid_cuba_1 mid_cuba_3 mid_vorkuta_2 mid_vorkuta_3 mid_flashpoint_1 mid_flashpoint_2 mid_hue_city_2 mid_river_1 mid_rebirth_2 int_hudson_explains_2 int_reznov_disappearing_flashback number_lady_intro"
+# The campaign's films have the voices on a track of their own (the middle speaker), and the short ones in the middle of a mission no sound at all: the level has it.
+for n in treyarch zombie_theater_load zombie_pentagon_load zombietron_load $(for m in $MISSIONS; do echo ${m}_load; done) $MID; do o=$O/$(echo $n | tr A-Z a-z).mp4; [ $o -nt "$V/$n.bik" ] && continue; [ -f "$V/$n.bik" ] || { echo "no film $n"; continue; }
+ T=$(ffprobe -v error -select_streams a -show_entries stream=index -of csv=p=0 "$V/$n.bik" | wc -l); case $((T)) in 0) A=;; 1) A=";[0:a:0]anull[a]";; 2) A=";[0:a:0][0:a:1]amix=inputs=2:normalize=0,alimiter=limit=0.95[a]";; *) A=";[0:a:1]pan=stereo|c0=0.707*c0|c1=0.707*c0[c];[0:a:0][c][0:a:2]amix=inputs=3:normalize=0,alimiter=limit=0.95[a]";; esac
+ ffmpeg -nostdin -v error -y -i "$V/$n.bik" -filter_complex "[0:v]scale=960:544:out_color_matrix=bt601,setsar=1[v]$A" -map "[v]" ${A:+-map "[a]"} $X -b:v 3M -maxrate 5M -bufsize 5M -g 30 ${A:+-c:a aac -b:a 160k -ar 48000 -ac 2} $o.part.mp4 && mv $o.part.mp4 $o; done
+# The short ones that lie inside the level files (bake/films.cpp pulls them out): no sound of their own, the level has it.
+for b in build/films/*.bik; do n=$(basename $b .bik); case $n in front_end_*|frontend) continue;; countdown|int_reznov_room|kennedy_screens|int_morgue_doors) S=512:512;; split_512x600) S=512:608;; *) S=960:544;; esac; o=$O/$n.mp4; [ $o -nt $b ] && continue
+ ffmpeg -nostdin -v error -y -i $b -an -vf scale=$S:out_color_matrix=bt601,setsar=1 $X -b:v 3M -maxrate 5M -bufsize 5M -g 15 $o.part.mp4 && mv $o.part.mp4 $o; done; ls -la $O

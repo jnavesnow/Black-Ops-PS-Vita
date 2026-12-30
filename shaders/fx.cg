@@ -1,0 +1,69 @@
+// The game's effects (vita/gfxfx.h): flashes, smoke, blood, sparks. The PC worked them out in the picture's own values (square roots), without light: README, "Effects".
+// -D V: vertex, with C: a cloud of particles;   -D F: fragment: A colour x strength, D also x its own brightness, else laid over
+// -D W: heat shimmer (vita/gfxwarp.h, the PC's pimp_technique_distortion): the finished picture, shifted along a normal map; drawn while the picture goes to the screen
+#if defined(W) && defined(V)
+void main(float3 p, float2 a, float4 c, uniform float4 vp[4], uniform float4 fx, uniform float4 fall, out float4 o : POSITION, out float2 t0 : TEXCOORD0, out half4 k : TEXCOORD1, out float4 q : TEXCOORD2, out float2 far : TEXCOORD3) // fall: how far, for a point one unit away, in parts of the picture's height
+{
+    float4 P = float4(p, 1); o = float4(dot(vp[0], P), dot(vp[1], P), dot(vp[2], P), dot(vp[3], P)); t0 = a.yx; k = c.bgra; k.a *= fx.z > 0 ? saturate(o.w * fx.z) : 1; if (o.w > fx.w + 8) { o.xy *= (o.w - fx.w) / o.w; o.zw -= fx.w; } q = o; far = fall.xy * k.rg;
+}
+#elif defined(W)
+half4 main(float2 t0 : TEXCOORD0, half4 k : TEXCOORD1, float4 q : TEXCOORD2, float2 far : TEXCOORD3, uniform sampler2D s0 : TEXUNIT0, uniform sampler2D s1 : TEXUNIT1, uniform sampler2D s2 : TEXUNIT2, uniform sampler2D wave : TEXUNIT3, uniform sampler2D depth : TEXUNIT4) {
+    float3 s = q.xyz / q.w; s.xy = s.xy * float2(0.5, -0.5) + 0.5; s.z = s.z * 0.5 + 0.5; half4 n = tex2D(wave, t0); float2 d = (n.xy * 2 - 1) * far / q.w, x = ddx(t0), y = ddy(t0), aspect = float2(544.0 / 960, 1);
+    float turn = x.x * y.y - x.y * y.x < 0 ? -1 : 1; float2 U = normalize(float2(y.y, -x.y) + 0.0000001) * turn, D = normalize(float2(-y.x, x.x) + 0.0000001) * turn; float2 to = s.xy + (U * d.x + D * d.y) * aspect;
+    if (f1tex2D(depth, s.xy) < s.z) discard; if (f1tex2D(depth, to) < s.z) to = s.xy; float3 c = tex2D(s0, to).rgb;
+#ifdef BLOOM
+    half3 g = tex2D(s2, to).rgb; c = saturate(sqrt(c * c + g * g));
+#endif
+#ifdef LOOK
+    float b = c.b * 15, i = floor(b); float2 u = float2(c.r * (15.0 / 256) + (0.5 / 256) + i * (1.0 / 16), c.g * (15.0 / 16) + 0.5 / 16); c = lerp(tex2D(s1, u).rgb, tex2D(s1, float2(u.x + 1.0 / 16, u.y)).rgb, (half)(b - i));
+#endif
+    return half4(c, n.a * k.a);
+}
+#elif defined(V)
+float fog(float3 r, float4 fogA, float4 fogB) { // as in world.cg
+    float d = length(r), k = fogA.w * r.z, t = k + fogA.x; float g = t < 0 ? exp(t) : t + 1; float h = abs(k) < 0.0001 ? saturate(fogB.x) : (g - fogB.x) / k; float f = min(1, exp2(h * fogA.y * d + fogA.z)); return 1 - fogB.y * (1 - f);
+}
+#ifdef C
+void main(float3 p, float2 a, uniform float4 m[3], uniform float4 axis[2], uniform float4 tint, // p: a place in the cloud's box; a: which corner, -1 or 1; axis: the way from the middle to a corner, for x and y
+#else
+void main(float3 p, float2 a, float4 c, float4 n,
+#endif
+    uniform float4 vp[4], uniform float4 eye, uniform float4 fogA, uniform float4 fogB, uniform float4 fogC, uniform float4 fx, uniform float4 fall, uniform float4 begin, uniform float4 end, // fx: goes towards the fog's colour, loses strength in the fog, how fast it goes near the eye, units nearer to the eye
+    out float4 o : POSITION, out float2 t0 : TEXCOORD0, out half4 k : TEXCOORD1, out half4 f : TEXCOORD2
+#ifdef S
+    , uniform float4 vq[4], out float3 q3 : TEXCOORD3, out float2 q4 : TEXCOORD4 // S: soft where it meets walls: where this point was in the last picture, whose depth is known; how far away then, how fast it goes
+#endif
+    )
+{
+#ifdef C
+    float4 q = float4(p, 1); float3 w = float3(dot(m[0], q), dot(m[1], q), dot(m[2], q)) + a.x * axis[0].xyz + a.y * axis[1].xyz; t0 = 0.5 + 0.5 * a; float4 col = tint;
+#else
+    float3 w = p; t0 = a.yx; float4 col = c.bgra;
+    float3 N = (n.xyz * 255 - 127) * ((n.w * 255 + 192) / 32385); float s = dot(normalize(w - eye.xyz), N); s = saturate(s * s * fall.x + fall.y); col.rgb *= s * lerp(end.rgb, begin.rgb, s);
+#endif
+    float4 P = float4(w, 1); o = float4(dot(vp[0], P), dot(vp[1], P), dot(vp[2], P), dot(vp[3], P));
+#ifdef S
+    { float2 b = float2(dot(vq[0], P), dot(vq[1], P)); float z = dot(vq[3], P); q3 = float3(b.x * 0.5 + z * 0.5, z * 0.5 - b.y * 0.5, z); q4 = float2(z, fx.z); }
+#endif
+    col.a *= fx.z > 0 ? saturate(o.w * fx.z) : 1; if (o.w > fx.w + 8) { o.xy *= (o.w - fx.w) / o.w; o.zw -= fx.w; }
+    float vis = fog(w - eye.xyz, fogA, fogB); col.a *= lerp(1, vis, fx.y); vis = lerp(1, vis, fx.x); k = col; f = half4(sqrt(fogC.rgb) * (1 - vis), vis);
+}
+#else
+half4 main(float2 t0 : TEXCOORD0, half4 k : TEXCOORD1, half4 f : TEXCOORD2, uniform sampler2D pic : TEXUNIT0
+#ifdef S
+    , float3 q3 : TEXCOORD3, float2 q4 : TEXCOORD4, uniform sampler2D depth : TEXUNIT1
+#endif
+    ) {
+    half4 c = tex2D(pic, t0) * k;
+#ifdef S
+    { float d = tex2Dproj(depth, q3).r; c.a *= (half)saturate((4 / (1.000001 - d) - q4.x) * q4.y); } // 4: twice the nearest distance (draw(): z = w - 8)
+#endif
+#if defined(D)
+    return half4(c.rgb * (c.a * dot(c.rgb, half3(0.25h, 0.5h, 0.25h))), c.a);
+#elif defined(A)
+    return half4((c.rgb * f.a + f.rgb) * c.a, c.a);
+#else
+    return half4(c.rgb * f.a + f.rgb, c.a);
+#endif
+}
+#endif

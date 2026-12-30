@@ -1,0 +1,8 @@
+#!/bin/sh
+# REAL=1: over the real Photon, with the App ID in ~/Downloads (never shown).
+# tools/lobby.sh seconds from interval: two emulators in the main menu with the stand-in server (net/standin.py): PLANA for emu-play, PLANB for emu2: lines of fakemenu.txt ("page entry", see walk() in vita/menu.cpp) with ; between them.
+cd "$(dirname "$0")/.."; T=$1; F=$2; I=$3; N=$(( (T - F) / I )); python3 net/standin.py > build/standin.txt 2>&1 & S=$!
+for D in emu-play emu2; do E=build/$D/ux0/data/blackops; mkdir -p $E; rm -f $E/fakepad.txt $E/fakeplace.txt $E/fakeuse.txt $E/lobby.txt $E/next.txt $E/run-*.txt; if [ -z "$REAL" ]; then echo test > $E/appid.txt; echo 127.0.0.1 > $E/server.txt; else cp ~/Downloads/appid.txt $E/appid.txt; rm -f $E/server.txt; fi; cp tools/menu.sh tools/play-$D.sh; done; echo Host > build/emu-play/ux0/data/blackops/name.txt; echo Guest > build/emu2/ux0/data/blackops/name.txt
+echo "$PLANA" | tr ';' '\n' > build/emu-play/ux0/data/blackops/fakemenu.txt; echo "$PLANB" | tr ';' '\n' > build/emu2/ux0/data/blackops/fakemenu.txt
+(T=$T FROM=$F DIR=emu-play tools/play-emu-play.sh $N $I > build/n1.txt 2>&1) & A=$!; (T=$T FROM=$F DIR=emu2 tools/play-emu2.sh $N $I > build/n2.txt 2>&1) & B=$!; wait $A $B; kill $S
+for D in emu-play emu2; do E=build/$D/ux0/data/blackops; rm -f tools/play-$D.sh $E/fakemenu.txt $E/server.txt $E/appid.txt; echo "== $D"; cat $E/run-*.txt $E/log.txt 2>/dev/null | grep -a "VITA lobby\|VITA walk\|VITA join\|VITA net\|script error\|VITA stop\|VITA menu: [0-9.]* s: \|VITA where" | cut -c1-190 | head -${SAY:-60}; grep -a "fault\]" build/$D.log | head -3; OUT=$D tools/look.sh ${COLS:-3} ${WIDE:-640} build/$D-[0-9][0-9].png; done
