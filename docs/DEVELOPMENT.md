@@ -296,3 +296,7 @@ Every vehicle has its original button table; second guns, seats and attached par
 - `ffmpeg.sh`: an ffmpeg with only Bink, WMA, H.264 and AAC.
 - `.github/workflows/data-builder.yml` makes the exe and tries it on two clean Windows machines: `--check` (every tool starts, in a folder with a space and an umlaut in its name) and `try.py` (the page).
 - `compare.py <made> <good...>` compares with an export.
+- Every gun is made once (`HAVE`): all 32 levels gave the same bytes for the same gun. Measured on this Mac (18 cores): everything 7 minutes, Zombies alone 2.
+- The Windows exe with the real game files, under Wine: levels, guns, effects, displays, reflections and level files as on the Mac (28 of 35 levels to the byte, the others differ in single values); loaded sounds differ by the decoder's rounding, streamed ones not at all.
+- Against the export of test 14: `-ffp-contract=off` rounds differently (with the old switches the bytes are the same), and the builder finds 356 streamed sounds that `build/snd/iwd.txt` did not list.
+- `tools/expcheck.sh` with `DATA=<folder blackops>` starts every map and mission from made data.
