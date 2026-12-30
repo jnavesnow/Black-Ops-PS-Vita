@@ -1,0 +1,59 @@
+name: data builder
+# The Windows data builder: made here, then tried on two other Windows machines that have nothing of it. No game files are involved.
+on:
+  workflow_dispatch:
+  push:
+    paths: ["builder/**", "bake/**", "tools/zone/**", "tools/pack.c", ".github/workflows/data-builder.yml"]
+permissions:
+  contents: read
+jobs:
+  build:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: msys2/setup-msys2@v2
+        with:
+          msystem: CLANG64
+          update: true
+          install: make diffutils pkgconf nasm mingw-w64-clang-x86_64-clang mingw-w64-clang-x86_64-lld mingw-w64-clang-x86_64-zlib mingw-w64-clang-x86_64-lz4 mingw-w64-clang-x86_64-libx264 mingw-w64-clang-x86_64-pkgconf mingw-w64-clang-x86_64-nasm
+      - uses: actions/cache@v6
+        id: ff
+        with:
+          path: builder/build/ffmpeg
+          key: ffmpeg-${{ hashFiles('builder/ffmpeg.sh') }}
+      - if: steps.ff.outputs.cache-hit != 'true'
+        shell: msys2 {0}
+        run: sh builder/ffmpeg.sh
+      - shell: msys2 {0}
+        run: sh builder/build.sh
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.13"
+      - run: python -m pip install pyinstaller==6.*
+      - run: python builder/app.py --check
+      - run: python builder/pack.py
+      - uses: actions/upload-artifact@v7
+        with:
+          name: blackops-data-builder-windows
+          path: builder/build/out/*.exe
+  try:
+    needs: build
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [windows-2022, windows-2025]
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/download-artifact@v8
+        with:
+          name: blackops-data-builder-windows
+          path: got
+      - name: its programs
+        shell: pwsh
+        run: |
+          $env:PATH = "C:\Windows\system32;C:\Windows"
+          $p = Start-Process got\blackops-data-builder.exe -ArgumentList "--check", "said.txt" -Wait -PassThru
+          Get-Content said.txt; exit $p.ExitCode
+      - name: its page
+        run: python builder/try.py "$env:RUNNER_TEMP\home" - "$env:RUNNER_TEMP\out folder" 100 got\blackops-data-builder.exe

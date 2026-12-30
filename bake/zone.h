@@ -1,6 +1,7 @@
 // bake/zone.h: the PC game's zones, read on the Mac. build/kbz/<zone>.kbz is a zone as tools/zone (build/account zone.ff out.kbz) lays it out for a
 // 64-bit machine: blocks, then where the pointers are. The structs are the engine's own (engine/src/gfx_d3d, xanim) at that size.
 #pragma once
+#include "port.h"
 #include <cstdint>
 #include <cstdio>
 #include <cstdlib>

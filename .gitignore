@@ -4,6 +4,8 @@
 !/README.md
 !/docs/
 !/bake/
+!/builder/
+!/.github/
 !/card/
 !/engine/
 !/net/
@@ -45,3 +47,5 @@ appid*
 photon-id*
 psp2core*
 !/shaders/fx.cg
+/builder/build/
+!/builder/icon.png

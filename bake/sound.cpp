@@ -1,6 +1,8 @@
 // bake/sound.cpp: a map's sounds for the Vita, in one pack (vita/sound.cpp reads it).  build/sounds <out> <game's main folder> <list of the archives' files> <zone.snd>...
 // zone.snd: SNDOUT of build/account. Streamed sounds (speech, music) are copied from the archives as they are (MS-ADPCM, 512 frames in 262 bytes for each channel); so are loaded sounds that already are MS-ADPCM
 // (the loops). The rest is xWMA, which a Vita cannot decode cheaply: decoded here, brought to 32 kHz (the source holds nothing above) and stored as MS-ADPCM as well.
+#include "port.h"
+#include <unistd.h>
 #include <cstdio>
 #include <cstdlib>
 #include <cstring>
