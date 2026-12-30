@@ -29,8 +29,8 @@ def jobs(sets, have):
     """The jobs for the chosen parts, in the order they are wanted. have(path) says whether the game has a file (a few zones are optional)."""
     J, read = [], {}
 
-    def add(id, kind, weight, steps, give, needs=(), mem=0.6, cpu=1):
-        J.append({"id": id, "kind": kind, "weight": weight, "steps": steps, "give": give, "needs": list(needs), "mem": mem, "cpu": cpu})
+    def add(id, kind, weight, steps, give, needs=(), mem=0.6, cpu=1, after=()):
+        J.append({"id": id, "kind": kind, "weight": weight, "steps": steps, "give": give, "needs": list(needs), "mem": mem, "cpu": cpu, "after": list(after)})
 
     def zone(z):   # a zone of the game laid open; thrown away once nobody needs it any more
         if z not in read:
@@ -43,29 +43,29 @@ def jobs(sets, have):
     def zones(names):
         return [zone(z) for z in names if have(ff(z))]
 
-    def pack(z, weight=None):
+    def pack(z):
         if have(ff(z)):
-            add("game/" + ff(z), "game", 6, [("pack", ["{game}/" + ff(z), "build/%s.ff" % z], {})], [("build/%s.ff" % z, "game/" + ff(z))], mem=0.4)
+            add("game/" + ff(z), "game", 1 if z.startswith("en_") or "patch" in z or z.startswith("so_") else 14, [("pack", ["{game}/" + ff(z), "build/%s.ff" % z], {})], [("build/%s.ff" % z, "game/" + ff(z))], mem=0.4)
 
-    def level(m, base, folder, two=True, fx=True, env=True):
+    def level(m, base, folder, first, two=True, fx=True, env=True):
         steps, give = [], []
         if fx:   # first: the level takes the list of the effects' models
             steps.append(("bake", ["fx", m, "build/%s.fx" % m], {})); give.append(("build/%s.fx" % m, "gfx/%s.fx" % m))
         if env:
             steps.append(("env", [m, "build/%s.env" % m], {"?": "build/%s.env" % m}))   # ?: a level without cubes has none
             give.append(("build/%s.env" % m, "?gfx/%s.env" % m))
-        guns = {"GUNS": "build/guns-" + m}
+        guns = {"GUNS": "build/guns-" + m, "HAVE": "{out}/gfx/" + folder}   # each gun once: the first level brings most of them, so the others wait for it
         steps.append(("bake", [m, "build/%s.pak" % m], guns)); give.append(("build/%s.pak" % m, "gfx/%s.pak" % m))
         if base is not ZM or m == "zombietron":   # the other two take their guns along by themselves
             steps.append(("bake", ["guns", m], guns))
         if two:
             steps.append(("bake", ["2d", m, "build/%s.2d" % m], {})); give.append(("build/%s.2d" % m, "gfx/%s.2d" % m))
         give.append(("build/guns-%s/*.gun" % m, "gfx/%s/" % folder))
-        add("level:" + m, "map", 12, steps, give, zones([m] + ([m + "_patch"] if base is ZM else []) + ["en_" + m] + base), mem=2.0, cpu=4)
+        add("level:" + m, "map", 30, steps, give, zones([m] + ([m + "_patch"] if base is ZM else []) + ["en_" + m] + base), mem=2.0, cpu=4, after=["level:" + first] if m != first else [])
 
     def sounds(name, names, mem=1.5):
         names = [z for z in names if have(ff(z))]
-        add("snd/%s.snd" % name, "sound", 8 if name in ZOMBIES else 25, [("sounds", ["build/%s.snd" % name, "{game}/main", "build/archives.txt"] + ["build/snd/%s.snd" % z for z in names], {})], [("build/%s.snd" % name, "snd/%s.snd" % name)], zones(names), mem=mem, cpu=4)
+        add("snd/%s.snd" % name, "sound", 12 if name in ZOMBIES else 60, [("sounds", ["build/%s.snd" % name, "{game}/main", "build/archives.txt"] + ["build/snd/%s.snd" % z for z in names], {})], [("build/%s.snd" % name, "snd/%s.snd" % name)], zones(names), mem=mem, cpu=4)
 
     def film(name, src, size, rate, gop, needs=(), sound=False, seconds=6):
         o = "build/%s.mp4" % name.lower()
@@ -86,10 +86,10 @@ def jobs(sets, have):
     add("game/main/iw_00.iwd", "game", 1, [("copy", ["{game}/main/iw_00.iwd", "build/iw_00.iwd"], {})], [("build/iw_00.iwd", "game/main/iw_00.iwd")])
     add("game/localization.txt", "game", 1, [("copy", ["{game}/localization.txt", "build/localization.txt"], {}), ("language", ["{game}/main/localized_English_iw00.iwd", "build/language.iwd"], {})], [("build/localization.txt", "game/localization.txt"), ("build/language.iwd", "game/main/localized_English_iw00.iwd")])
     for m in ZOMBIES:
-        level(m, ZM, "guns")
+        level(m, ZM, "guns", "zombie_theater")
     # The main menu's room: the still part is drawn here once (bake/room.cpp). The missions' interrogations play in it.
-    add("menu:frontend", "map", 20, [("bake", ["frontend", "build/frontend.pak"], {"GUNS": "build/guns-frontend"}), ("bake", ["2d", "frontend", "build/frontend.2d"], {})], [("build/frontend.pak", "gfx/frontend.pak"), ("build/frontend.2d", "gfx/frontend.2d"), ("build/guns-frontend/*.gun", "gfx/guns/")], zones(["frontend", "en_frontend"] + ZM + NOTES), mem=1.8, cpu=4)
-    add("menu:room", "map", 30, [("room", ["frontend", "build/frontend.room"], {})], [("build/frontend.room", "gfx/frontend.room")], zones(["frontend", "en_frontend", "common_zombie", "en_common_zombie", "code_post_gfx"]), mem=2.0, cpu=6)
+    add("menu:frontend", "map", 8, [("bake", ["frontend", "build/frontend.pak"], {"GUNS": "build/guns-frontend"}), ("bake", ["2d", "frontend", "build/frontend.2d"], {})], [("build/frontend.pak", "gfx/frontend.pak"), ("build/frontend.2d", "gfx/frontend.2d"), ("build/guns-frontend/*.gun", "gfx/guns/")], zones(["frontend", "en_frontend"] + ZM + NOTES), mem=1.8, cpu=4)
+    add("menu:room", "map", 120, [("room", ["frontend", "build/frontend.room"], {})], [("build/frontend.room", "gfx/frontend.room")], zones(["frontend", "en_frontend", "common_zombie", "en_common_zombie", "code_post_gfx"]), mem=2.0, cpu=6)
     add("gfx/zm.looks", "map", 2, [("bake", ["looks", "zombie_theater", "build/zm.looks"], {})], [("build/zm.looks", "gfx/zm.looks")], zones(["zombie_theater", "zombie_theater_patch", "en_zombie_theater"] + ZM), mem=1.0, cpu=2)
     sounds("frontend", ["frontend", "en_frontend", "code_post_gfx", "code_post_gfx_mp"])
     for m in ZOMBIES:
@@ -101,14 +101,14 @@ def jobs(sets, have):
     out_of("frontend")
     film("frontend", "build/films/frontend.bik", "1024:720", 5, 30, needs=["films:frontend"], seconds=10)
     for n in FILMS["zombies"]:
-        movie(n, 8)
+        movie(n, 20)
 
     if "mp" in sets:
         for m in MP:
             pack(m); pack("en_" + m)
         both = ["common_mp", "en_common_mp", "code_post_gfx_mp", "en_code_post_gfx_mp"]
         for m in MP:
-            level(m, both, "mpguns", two=False)
+            level(m, both, "mpguns", MP[0], two=False)
         every = [z for m in MP for z in (m, "en_" + m)]
         add("gfx/mp.2d", "map", 12, [("bake", ["2d", "mp", "build/mp.2d"], {})], [("build/mp.2d", "gfx/mp.2d")], zones(both + ["ui_mp", "en_ui_mp", "ui_viewer_mp"] + every), mem=4.0, cpu=6)
         add("gfx/mp.looks", "map", 2, [("bake", ["looks", "mp_nuked", "build/mp.looks"], {})], [("build/mp.looks", "gfx/mp.looks")], zones(["mp_nuked", "en_mp_nuked"] + both), mem=1.0, cpu=2)
@@ -118,8 +118,8 @@ def jobs(sets, have):
         both = COMMON + ["common", "en_common"]
         for z in ["common", "outro"] + SP + NOTES:
             pack(z); pack("en_" + z)
-        for m in ["outro"] + SP:
-            level(m, both, "spguns")
+        for m in SP + ["outro"]:
+            level(m, both, "spguns", SP[0])
         add("gfx/sp.looks", "map", 2, [("bake", ["looks", "rebirth", "build/sp.looks"], {})], [("build/sp.looks", "gfx/sp.looks")], zones(["rebirth", "en_rebirth"] + both), mem=1.0, cpu=2)
         sounds("sp", [z for m in SP for z in (m, "en_" + m)] + ["common", "en_common", "code_post_gfx", "code_post_gfx_mp"], 4.0)
         inside = ["frontend", "zombietron", "outro"] + SP + NOTES
@@ -129,7 +129,7 @@ def jobs(sets, have):
             film(n, "build/films/%s.bik" % n, "512:512" if n in ("countdown", "int_reznov_room", "kennedy_screens", "int_morgue_doors") else "512:608" if n == "split_512x600" else "960:544", 3, 15, needs=["films:" + z for z in inside], seconds=2)
         film("int_screens", "{game}/main/video/int_screens.bik", "1024:720", 5, 30, seconds=20)
         for n in FILMS["sp"]:
-            movie(n, 14)
+            movie(n, 20)
     return J
 
 

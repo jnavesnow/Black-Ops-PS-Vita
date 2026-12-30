@@ -26,7 +26,7 @@ Not in: Theater, emblem editor. Zombies maps from downloadable content are not s
 
 ## Installing
 
-1. From the [latest release](https://github.com/jnavesnow/Black-Ops-PS-Vita/releases/latest) take `blackops-vita.vpk` and the data builder: `blackops-data-builder.exe` for Windows, `blackops-data-builder.dmg` for a Mac.
+1. From the [newest release](https://github.com/jnavesnow/Black-Ops-PS-Vita/releases) take `blackops-vita.vpk` and the data builder: `blackops-data-builder.exe` for Windows, `blackops-data-builder.dmg` for a Mac.
 2. Start the data builder. It opens a page in your browser, finds the game if Steam has it, and asks what to make: Zombies, Multiplayer, the campaign. Then press Start. It takes minutes on a fast computer, longer on a slow one; it can be stopped and goes on from there. The game's folder is only read, and nothing is sent anywhere.
 3. Install the vpk with VitaShell and copy the folder `blackops` that was made to `ux0:data/`.
 

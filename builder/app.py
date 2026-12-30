@@ -306,7 +306,7 @@ class Builder:
                                 waiting.remove(j); broken.add(j["id"]); self.failed.append(j["id"]) if "temp" not in j else None
                                 started = True
                                 continue
-                            if any(n in ours and n not in ready for n in j["needs"]):
+                            if any(n in ours and n not in ready for n in j["needs"]) or any(n in ours and n not in ready and n not in broken for n in j.get("after", ())):
                                 continue
                             if busy and (sum(x["cpu"] for x in busy.values()) + j["cpu"] > cores or sum(x["mem"] for x in busy.values()) + j["mem"] > room):
                                 continue
@@ -333,7 +333,7 @@ class Builder:
         if not exe:
             return False, what + " is missing"
         e = dict(os.environ, BO1_GAME=self.game)
-        e.update({k: v for k, v in env.items() if k != "?"})
+        e.update({k: v.replace("{out}", self.data().replace("\\", "/")) for k, v in env.items() if k != "?"})
         p = subprocess.Popen(([] if WINDOWS else ["nice", "-n", "15"]) + [exe] + args, cwd=self.work_in(), env=e, stdin=subprocess.DEVNULL, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, **QUIET)
         said = []
         reader = threading.Thread(target=lambda: said.append(p.stdout.read()), daemon=True)

@@ -1,3 +1,4 @@
+t5_knife_sog
 t5_weapon_1911_sp_viewmodel
 t5_weapon_ak47_viewmodel
 t5_weapon_coltpython_viewmodel
